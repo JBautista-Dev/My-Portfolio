@@ -1,11 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { adminIdleCookie, readAdminIdleDeadline } from "@/lib/admin-idle";
 import { adminCookieOptions, supabaseAnonKey, supabaseUrl } from "@/lib/supabase-config";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
-  if (supabaseUrl && supabaseAnonKey) {
+  const idleDeadline = readAdminIdleDeadline(request.cookies.get(adminIdleCookie)?.value);
+  if (supabaseUrl && supabaseAnonKey && idleDeadline !== null && idleDeadline > Date.now()) {
     const client = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookieOptions: adminCookieOptions,
       cookies: {
@@ -20,7 +22,8 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await client.auth.getClaims();
+    // Refresh cookies here. The admin guard verifies claims and membership before granting access.
+    await client.auth.getSession();
   }
 
   response.headers.set("Cache-Control", "private, no-store");

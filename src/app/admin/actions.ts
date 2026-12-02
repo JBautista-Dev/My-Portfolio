@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createBlogSession, getBlogAdmin, googleAdminEnabled, verifyAdminSignIn } from "@/lib/admin-auth";
+import { createBlogSession, endAdminSession, getBlogAdmin, googleAdminEnabled, renewAdminIdleSession, verifyAdminSignIn } from "@/lib/admin-auth";
 import { requestBlogDraft } from "@/lib/blog-openai";
 import { blogVisibilityKeys, draftInputLimits, isPostId, isPostSlug, postLimits, readScheduleInput, toPostSlug, type BlogPost, type BlogVisibilitySetting } from "@/lib/blog-post";
 import { parseResearchSites } from "@/lib/blog-research";
@@ -44,7 +44,10 @@ export async function signIn(_state: FormState, form: FormData): Promise<FormSta
 
 export async function activateAdmin(_state: FormState, form: FormData): Promise<FormState> {
   const admin = await getBlogAdmin();
-  if (admin.state === "admin") redirect("/admin");
+  if (admin.state === "admin") {
+    await renewAdminIdleSession();
+    redirect("/admin");
+  }
   if (admin.state !== "setup-required") return { error: "Sign in with your admin account to enter a setup code." };
 
   const code = field(form, "setupCode").trim();
@@ -54,6 +57,7 @@ export async function activateAdmin(_state: FormState, form: FormData): Promise<
   if (error) return { error: "The setup code could not be checked. Try again." };
   if (data !== true) return { error: "That setup code was not accepted." };
 
+  await renewAdminIdleSession();
   redirect("/admin");
 }
 
@@ -83,8 +87,7 @@ export async function signInWithGoogle() {
 }
 
 export async function signOut() {
-  const client = await createBlogSession();
-  await client?.auth.signOut({ scope: "local" });
+  await endAdminSession(await createBlogSession());
   redirect("/admin/login");
 }
 

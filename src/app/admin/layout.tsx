@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getBlogAdmin } from "@/lib/admin-auth";
 import AdminNavigation from "./AdminNavigation";
 
 export const metadata: Metadata = {
@@ -6,10 +7,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const admin = await getBlogAdmin();
   return (
     <>
-      <AdminNavigation />
+      {admin.state === "admin" && <AdminNavigation remainingMs={admin.remainingMs} />}
       <main className="mx-auto min-h-[80vh] max-w-6xl px-6 pb-20 pt-8 sm:pt-12">{children}</main>
     </>
   );

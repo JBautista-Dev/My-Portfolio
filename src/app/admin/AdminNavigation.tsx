@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "./actions";
+import AdminLinkStatus from "./AdminLinkStatus";
+import AdminSessionTimer from "./AdminSessionTimer";
 import { buttonClass } from "./controls";
 
-export default function AdminNavigation() {
+export default function AdminNavigation({ remainingMs }: { remainingMs: number }) {
   const pathname = usePathname();
   const postsActive = pathname === "/admin" || pathname.startsWith("/admin/posts/");
   const projectsActive = pathname === "/admin/projects" || pathname.startsWith("/admin/projects/");
@@ -25,12 +27,14 @@ export default function AdminNavigation() {
           {links.map(({ label, href, active }) => (
             <Link key={href} href={href}
               aria-current={pathname === href ? "page" : active ? "location" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold transition-colors hover:bg-surface-soft ${active ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}>
+              className={`relative inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold transition-colors hover:bg-surface-soft ${active ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}>
               {label}
+              <AdminLinkStatus />
             </Link>
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-2">
+          <AdminSessionTimer initialRemainingMs={remainingMs} />
           <Link href="/" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-muted transition-colors hover:text-text">View portfolio</Link>
           <form action={signOut}><button type="submit" className={buttonClass}>Sign out</button></form>
         </div>

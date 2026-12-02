@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { requireBlogAdmin } from "@/lib/admin-auth";
 import { contentDefaults, marqueeDefaults, navLinkDefaults, skillDefaults, socialLinkDefaults } from "@/lib/content-defaults";
 import { collectionForSection, orderLegacyNavigation, siteCollectionMarker, siteContentSections, type SiteCollection, type SiteCollectionRow, type SiteContentSection } from "@/lib/site-editor";
-import AdminLinkStatus from "../AdminLinkStatus";
+import ContentSectionLink from "./ContentSectionLink";
 import SiteCollectionEditor from "./SiteCollectionEditor";
 import SiteCopyEditor from "./SiteCopyEditor";
 
@@ -41,11 +40,9 @@ export default async function SiteContentPage({ searchParams }: { searchParams: 
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Site content</h1>
       <nav aria-label="Content sections" className="mt-6 flex flex-wrap gap-1 border-b border-border pb-4">
         {Object.entries(siteContentSections).map(([key, label]) => (
-          <Link key={key} href={`/admin/content?section=${key}`} aria-current={key === section ? "page" : undefined}
-            className={`relative rounded-lg px-3 py-2 text-sm font-semibold ${key === section ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}>
+          <ContentSectionLink key={key} href={`/admin/content?section=${key}`} active={key === section}>
             {label}
-            <AdminLinkStatus />
-          </Link>
+          </ContentSectionLink>
         ))}
       </nav>
 

@@ -25,7 +25,7 @@ export default function AdminNavigation({ remainingMs }: { remainingMs: number }
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-6 py-3">
         <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-1 sm:gap-2">
           {links.map(({ label, href, active }) => (
-            <Link key={href} href={href}
+            <Link key={href} href={href} prefetch={pathname !== href}
               aria-current={pathname === href ? "page" : active ? "location" : undefined}
               className={`relative inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold transition-colors hover:bg-surface-soft ${active ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}>
               {label}

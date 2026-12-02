@@ -33,7 +33,7 @@ export default async function AdminPage() {
       <section aria-labelledby="posts-title" className="mt-10 overflow-hidden rounded-2xl border border-border-soft bg-panel-a">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
           <h2 id="posts-title" className="text-xl font-semibold">Posts{posts && <span className="ml-2 font-mono text-sm font-normal text-muted">{posts.length}</span>}</h2>
-          <Link href="/admin/posts/new" className={primaryClass}><PlusIcon aria-hidden="true" className="size-4" /> New post</Link>
+          <Link href="/admin/posts/new" prefetch={false} className={primaryClass}><PlusIcon aria-hidden="true" className="size-4" /> New post</Link>
         </div>
         {error && <p role="alert" className="px-5 py-7 text-muted sm:px-7">Posts could not be loaded. Refresh the page to try again.</p>}
         {posts?.length === 0 && <p className="px-5 py-7 text-muted sm:px-7">Create your first post to start the blog.</p>}
@@ -41,7 +41,7 @@ export default async function AdminPage() {
           <ul className="divide-y divide-border">
             {posts?.map((post) => (
               <li key={post.id}>
-                <Link href={`/admin/posts/${post.id}`} className="grid gap-x-6 gap-y-1.5 px-5 py-4 transition-colors hover:bg-surface-soft focus-visible:outline-offset-[-4px] sm:grid-cols-[minmax(0,1fr)_7rem_15rem] sm:items-center sm:px-7">
+                <Link href={`/admin/posts/${post.id}`} prefetch={false} className="grid gap-x-6 gap-y-1.5 px-5 py-4 transition-colors hover:bg-surface-soft focus-visible:outline-offset-[-4px] sm:grid-cols-[minmax(0,1fr)_7rem_15rem] sm:items-center sm:px-7">
                   <span className="min-w-0 break-words font-semibold text-text">{post.title}</span>
                   <span className={`text-sm ${post.status === "published" ? "text-accent-text" : "text-muted"}`}>{postStatusLabels[post.status]}</span>
                   <time className="text-sm text-muted" dateTime={post.scheduled_at ?? post.published_at ?? post.updated_at}>

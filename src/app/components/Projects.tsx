@@ -1,4 +1,5 @@
 import MayaDealsPreview from "./MayaDealsPreview";
+import ProjectImage from "./ProjectImage";
 import ProjectRow from "./ProjectRow";
 import { getSiteData } from "@/lib/content";
 
@@ -15,6 +16,7 @@ export default async function Projects() {
         <h2 id="work-title" className="mb-6 text-3xl font-semibold tracking-tight md:mb-8 md:text-5xl">
           Selected work
         </h2>
+        {!projects.length && <p className="text-muted">No projects have been published yet.</p>}
         {featured && (
           <article className="mb-8 overflow-hidden rounded-2xl border border-border-soft bg-bg lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="flex flex-col items-start justify-center p-6 sm:p-9 lg:p-11">
@@ -34,12 +36,18 @@ export default async function Projects() {
                 Visit Maya Deals
               </a>
             </div>
-            <MayaDealsPreview />
+            {featured.thumbnail ? (
+              <div className="relative aspect-video min-h-full overflow-hidden bg-panel-a">
+                <ProjectImage src={featured.thumbnail} sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+              </div>
+            ) : <MayaDealsPreview />}
           </article>
         )}
-        <div className="divide-y divide-border border-y border-border">
-          {others.map((project) => <ProjectRow key={project.href} project={project} />)}
-        </div>
+        {others.length > 0 && (
+          <div className="divide-y divide-border border-y border-border">
+            {others.map((project) => <ProjectRow key={project.id ?? project.href} project={project} />)}
+          </div>
+        )}
       </div>
     </section>
   );

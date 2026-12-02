@@ -25,10 +25,10 @@ const lines = [];
 lines.push("-- GENERATED FILE — do not edit by hand.");
 lines.push("-- Regenerate with: node scripts/generate-seed.mjs");
 lines.push("-- Seeds every table with the content that ships in the repo.");
-lines.push("-- Safe to re-run: each table is cleared first.");
+lines.push("-- Re-running resets seeded content and preserves blog visibility settings.");
 lines.push("");
 
-lines.push("delete from public.site_content;");
+lines.push("delete from public.site_content where key not in ('header.blog_menu_enabled', 'blog.redirect_home_when_hidden');");
 lines.push(
   "insert into public.site_content (key, value, section, label, sort_order) values"
 );

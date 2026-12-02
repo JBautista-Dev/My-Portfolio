@@ -1,10 +1,12 @@
 export type Project = {
+  id?: number;
   title: string;
   description: string;
   tags: string[];
   href: string;
   thumb: string;
   logo: string;
+  thumbnail?: string | null;
   contain?: boolean;
 };
 

@@ -1,7 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+import { supabaseAnonKey, supabaseUrl } from "./supabase-config";
 
 /** How long Next.js may serve cached Supabase responses, in seconds. */
 export const CONTENT_REVALIDATE = 3600;
@@ -17,8 +15,8 @@ export const CONTENT_REVALIDATE = 3600;
  * request instead of being served as static HTML.
  */
 export const supabase =
-  url && anonKey
-    ? createClient(url, anonKey, {
+  supabaseUrl && supabaseAnonKey
+    ? createClient(supabaseUrl, supabaseAnonKey, {
         auth: { persistSession: false },
         global: {
           fetch: (input, init) =>

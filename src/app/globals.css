@@ -5,6 +5,7 @@
 ---------------------------------------------------------------------------- */
 :root,
 [data-theme="dark"] {
+  --control-color-scheme: dark;
   --bg: #0a0a0b;
   --text: #ececee;
   --muted: #9a9aa0;
@@ -32,6 +33,7 @@
 }
 
 [data-theme="light"] {
+  --control-color-scheme: light;
   --bg: #f4f4f1;
   --text: #18181b;
   --muted: #55555c;
@@ -103,6 +105,27 @@ body {
 section[id] {
   scroll-margin-top: 90px;
 }
+
+.blog-markdown {
+  color: var(--text);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.blog-markdown > * + * { margin-top: 1.15em; }
+.blog-markdown :where(h1, h2, h3, h4, h5, h6) { font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; }
+.blog-markdown :where(h1, h2) { font-size: 1.65em; }
+.blog-markdown h3 { font-size: 1.3em; }
+.blog-markdown :where(ul, ol) { padding-inline-start: 1.5em; }
+.blog-markdown ul { list-style: disc; }
+.blog-markdown ol { list-style: decimal; }
+.blog-markdown li + li { margin-top: 0.35em; }
+.blog-markdown a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.2em; }
+.blog-markdown blockquote { border-inline-start: 2px solid var(--accent-text); padding-inline-start: 1em; color: var(--muted); }
+.blog-markdown code { font-size: 0.875em; }
+.blog-markdown :not(pre) > code { border-radius: 0.25em; background: var(--surface-soft); padding: 0.15em 0.35em; }
+.blog-markdown pre { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: 0.75rem; background: var(--panel-a); padding: 1rem; }
+.blog-markdown img { height: auto; max-width: 100%; border-radius: 0.75rem; }
 
 /* ----------------------------------------------------------------------------
    Keyframes

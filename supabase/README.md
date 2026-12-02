@@ -64,3 +64,97 @@ npm run seed:generate
 ```
 
 which rewrites `seed.sql` so the two stay in sync.
+
+## Blog admin setup
+
+1. Run [`migrate-blog.sql`](./migrate-blog.sql) once in the Supabase SQL Editor,
+   then run [`migrate-admin-setup.sql`](./migrate-admin-setup.sql).
+2. In **Authentication → Users**, create or select your email/password user.
+   If you create the user manually, select **Auto Confirm User**. Copy the
+   user's UUID and generate a private setup code and its hash on your machine.
+
+   ```sh
+   node -e 'const {randomBytes, createHash} = require("node:crypto"); const code = randomBytes(16).toString("hex"); console.log("Setup code:", code); console.log("SHA-256 hash:", createHash("sha256").update(code).digest("hex"));'
+   ```
+
+   Save the setup code for your first sign-in. Put its SHA-256 hash and the user
+   UUID into the SQL Editor to grant and configure the account.
+
+   ```sql
+   insert into public.blog_admins (user_id, setup_code_hash)
+   values ('REPLACE-WITH-THE-AUTH-USER-UUID', decode('REPLACE-WITH-THE-SHA256-HASH', 'hex'))
+   on conflict (user_id) do update set setup_code_hash = excluded.setup_code_hash
+   where blog_admins.activated_at is null;
+   ```
+
+3. Enable **Cron** under **Integrations** and run [`blog-cron.sql`](./blog-cron.sql)
+   in the SQL Editor. The job checks for due posts every minute. The dashboard
+   displays publishing times in Philippine time (PHT).
+4. Set `OPENAI_API_KEY` locally and in the deployment environment to generate
+   drafts. `OPENAI_BLOG_MODEL` can override the defaults of `gpt-5-mini` for
+   topic drafts and `gpt-5.4-mini` for website research.
+   Drafts can also be written manually.
+
+Sign in at `/admin/login` with your Supabase email and password, then enter the
+setup code. The app consumes the code when it activates the account. Later
+sign-ins use your password. To sign in with a username, set `ADMIN_LOGIN_USERNAME`
+and `ADMIN_LOGIN_EMAIL` on the app, with the email set to the same Supabase user.
+Google is optional.
+
+Open `/blog` to verify the public listing. Drafts and scheduled posts stay
+private until published. For a scheduling check, schedule a test post a few
+minutes ahead and check the public blog after the next Cron run. Use **Unpublish**
+in the editor to move it back to draft.
+
+Run [`migrate-blog-menu.sql`](./migrate-blog-menu.sql) after the blog migration.
+Re-run it if you applied an earlier version without the redirect setting. Both
+switches on `/admin` start off. **Show Blog in menu** adds the public link.
+Turn on **Redirect hidden blog to home** to send visitors from `/blog` and post
+URLs to `/` while the menu link is hidden.
+
+## Google sign-in for the admin dashboard
+
+1. Create a **Web application** OAuth client in Google Cloud. Set the authorized
+   JavaScript origin to `https://bauworks.space` and copy the **callback URL**
+   from the Google provider settings in Supabase into Google's authorized
+   redirect URIs. This is typically `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`.
+2. Enable Google in **Supabase → Authentication → Sign In / Providers** and
+   enter the Google Client ID and Client Secret there.
+3. In **Supabase → Authentication → URL Configuration**, set the Site URL to
+   `https://bauworks.space` and add `https://bauworks.space/admin/auth/callback`
+   to **Redirect URLs**. To test on your machine, also add
+   `http://localhost:3000/admin/auth/callback` and authorize the corresponding
+   localhost origin in your development OAuth client.
+4. Set `ADMIN_GOOGLE_AUTH_ENABLED=true` for the app and restart or redeploy it.
+   Open `/admin/login` and select **Continue with Google**.
+
+Use the Google account whose email matches your current Supabase admin user.
+Supabase can link identities with the same verified email. If the Google
+account has its own Supabase user, grant that user's UUID access and configure
+its setup code using [Blog admin setup](#blog-admin-setup). Google sign-in uses
+the same activation as password sign-in.
+
+See the [Supabase Google provider guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+for Google's consent screen and test-user settings.
+
+## Project editing and image uploads
+
+Run [`migrate-project-media.sql`](./migrate-project-media.sql) after the blog
+migration. It adds a thumbnail field to the existing projects table and creates
+the `portfolio-media` Storage bucket. Your existing admin account can manage
+both projects and blog posts.
+
+Open **Manage projects** from `/admin` to create or edit a project. The optional
+logo appears in the project tile. The thumbnail appears in the expanded project
+and acts as the tile image when a logo is empty. Select **Show on the portfolio**
+to publish the project. In the blog editor, **Add image** inserts an uploaded
+image into the article. Both uploaders accept JPEG, PNG, and WebP up to 4 MB each.
+
+The bucket serves public portfolio assets. An uploaded image's direct URL is
+accessible even if the project or post is still a draft. Removing an image
+from an entry leaves the file in Storage so other entries can still use it.
+
+For a researched draft, enter a topic, reference websites, or both. Enter up
+to five public URLs, one per line. OpenAI searches the selected websites and
+adds clickable citations beside the relevant sections. Site-restricted drafts
+require an OpenAI model that supports both web search and Structured Outputs.

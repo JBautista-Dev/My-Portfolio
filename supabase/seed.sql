@@ -1,9 +1,9 @@
 -- GENERATED FILE — do not edit by hand.
 -- Regenerate with: node scripts/generate-seed.mjs
 -- Seeds every table with the content that ships in the repo.
--- Safe to re-run: each table is cleared first.
+-- Re-running resets seeded content and preserves blog visibility settings.
 
-delete from public.site_content;
+delete from public.site_content where key not in ('header.blog_menu_enabled', 'blog.redirect_home_when_hidden');
 insert into public.site_content (key, value, section, label, sort_order) values
   ('header.cta_label', 'Get in touch', 'header', 'Header button text', 1),
   ('header.cta_href', 'mailto:joshuabautista0531@gmail.com', 'header', 'Header button link', 2),

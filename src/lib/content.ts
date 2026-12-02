@@ -58,9 +58,9 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     supabase.from("site_content").select("key, value"),
     supabase
       .from("projects")
-      .select("title, description, tags, href, thumb, logo, contain")
+      .select("*")
       .eq("published", true)
-      .order("sort_order"),
+      .order("sort_order").order("id"),
     supabase.from("skills").select("name, category").order("sort_order"),
     supabase.from("marquee_items").select("label").order("sort_order"),
     supabase.from("nav_links").select("label, href").order("sort_order"),
@@ -79,7 +79,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
   for (const [table, result] of Object.entries(tables)) {
     if (result.error) {
       console.error(`Supabase read failed for ${table}:`, result.error.message);
-    } else if (!result.data?.length) {
+    } else if (table !== "projects" && !result.data?.length) {
       console.warn(`Supabase returned no rows for ${table} — using defaults.`);
     }
   }
@@ -100,9 +100,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
 
   return {
     content: contentMap,
-    projects: projects.data?.length
-      ? (projects.data as Project[])
-      : fallback.projects,
+    projects: (projects.data as Project[] | null) ?? fallback.projects,
     coreSkills: core.length ? core : fallback.coreSkills,
     workingSkills: working.length ? working : fallback.workingSkills,
     marqueeItems: marquee.data?.length

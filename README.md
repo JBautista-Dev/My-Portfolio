@@ -17,6 +17,11 @@ A personal portfolio website built with Next.js, showcasing my projects, backgro
 - Projects showcase
 - Contact section
 - Responsive design
+- Public blog and private post editor with OpenAI drafting and scheduled publishing
+- Project editing and manual image uploads for projects and blog posts
+
+See [Blog admin setup](supabase/README.md#blog-admin-setup) for Supabase access,
+the publishing schedule, and OpenAI configuration.
 
 ## Getting Started
 

@@ -1,16 +1,17 @@
-// The footer is fixed chrome — copyright, credit, back-to-top. None of it is
-// editable content, so it no longer reads from site_content.
-export default function Footer() {
+import { getSiteData } from "@/lib/content";
+
+export default async function Footer() {
+  const { content } = await getSiteData();
   return (
     <footer className="border-t border-border px-6 py-8">
       <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-4 font-mono text-[12px] uppercase tracking-[0.15em] text-dim sm:flex-row">
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-          Joshua Bautista © 2026
+          {content["footer.copyright"]}
         </span>
-        <span className="text-faint">Built with Next.js &amp; Tailwind CSS</span>
+        <span className="text-faint">{content["footer.built_with"]}</span>
         <a href="#top" className="transition-colors hover:text-text">
-          Back to top
+          {content["footer.back_to_top"]}
         </a>
       </div>
     </footer>

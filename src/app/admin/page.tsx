@@ -2,7 +2,6 @@ import Link from "next/link";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { requireBlogAdmin } from "@/lib/admin-auth";
 import { blogVisibilityKeys, formatPostDateTime, postStatusLabels, type BlogPost } from "@/lib/blog-post";
-import { signOut } from "./actions";
 import BlogVisibilitySwitch from "./BlogVisibilitySwitch";
 import { buttonClass, primaryClass } from "./controls";
 
@@ -21,11 +20,7 @@ export default async function AdminPage() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Portfolio admin</h1>
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/projects" className={buttonClass}>Manage projects</Link>
-          <Link href="/blog" className={buttonClass}>View blog</Link>
-          <form action={signOut}><button className={buttonClass}>Sign out</button></form>
-        </div>
+        <Link href="/blog" className={buttonClass}>View blog</Link>
       </div>
 
       <div className="mt-8 divide-y divide-border rounded-2xl border border-border-soft bg-panel-a">

@@ -3,25 +3,25 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatPostDate } from "@/lib/blog-post";
 import { blogRedirectsHome, listPublishedPosts } from "@/lib/blog-public";
+import { getSiteData } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Blog | Joshua Bautista",
-  description: "Notes on CMS development and front-end work by Joshua Bautista.",
-  alternates: { canonical: "/blog" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { content } = await getSiteData();
+  return { title: content["seo.blog_title"], description: content["seo.blog_description"], alternates: { canonical: "/blog" } };
+}
 
 export default async function BlogPage() {
   if (await blogRedirectsHome()) redirect("/");
-  const posts = await listPublishedPosts();
+  const [posts, { content }] = await Promise.all([listPublishedPosts(), getSiteData()]);
 
   return (
     <main className="mx-auto min-h-[80vh] max-w-5xl px-6 pb-24 pt-32 sm:pt-40">
-      <h1 className="text-6xl font-bold tracking-[-0.06em] sm:text-8xl">Blog<span className="text-accent-text">.</span></h1>
-      <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">Notes on CMS development, front-end work, and lessons from my projects.</p>
+      <h1 className="text-6xl font-bold tracking-[-0.06em] sm:text-8xl">{content["blog.heading"]}<span className="text-accent-text">.</span></h1>
+      <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">{content["blog.intro"]}</p>
 
       <div className="mt-12 border-t border-border-soft sm:mt-16">
-        {posts === null && <p className="py-8 text-muted">Posts are temporarily unavailable. Please check back soon.</p>}
-        {posts?.length === 0 && <p className="py-8 text-muted">No posts have been published yet.</p>}
+        {posts === null && <p className="py-8 text-muted">{content["blog.unavailable"]}</p>}
+        {posts?.length === 0 && <p className="py-8 text-muted">{content["blog.empty"]}</p>}
         {posts?.map((post) => (
           <article key={post.slug} className="border-b border-border-soft">
             <Link href={`/blog/${post.slug}`} className="group grid gap-2 py-7 transition-colors focus-visible:outline-offset-[-2px] sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:py-9">

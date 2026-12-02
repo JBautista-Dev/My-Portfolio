@@ -52,10 +52,12 @@ const measureGroup = (name: string) =>
 
 export default function HeaderClient({
   navLinks,
+  brand,
   ctaLabel,
   ctaHref,
 }: {
   navLinks: LinkItem[];
+  brand: { prefix: string; suffix: string; image: string };
   ctaLabel: string;
   ctaHref: string;
 }) {
@@ -187,8 +189,8 @@ export default function HeaderClient({
     <>
     <header className="fixed top-0 left-0 z-50 w-full border-b border-border backdrop-blur-md bg-[var(--nav-bg)]">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-4">
-        <Link href="/" onClick={() => setOpen(false)} aria-label="bauworks home" className="flex items-center">
-          <Logo />
+        <Link href="/" onClick={() => setOpen(false)} aria-label={`${brand.prefix}${brand.suffix} home`.trim()} className="flex items-center">
+          <Logo {...brand} />
         </Link>
 
         {/* Desktop nav */}
@@ -198,7 +200,7 @@ export default function HeaderClient({
         >
           {navLinks.map(({ label, href }) => (
             <a
-              key={label}
+              key={`${label}:${href}`}
               href={href}
               className={`transition-colors ${
                 href === `/#${active}`
@@ -210,12 +212,12 @@ export default function HeaderClient({
             </a>
           ))}
 
-          <a
+          {ctaLabel && ctaHref && <a
             href={ctaHref}
             className="rounded-md bg-[var(--solid)] px-3.5 py-2 text-[var(--solid-ink)] transition-colors hover:bg-accent hover:text-[var(--accent-ink)]"
           >
             {ctaLabel}
-          </a>
+          </a>}
         </nav>
 
         {/* Mobile controls */}
@@ -245,7 +247,7 @@ export default function HeaderClient({
         >
           {navLinks.map(({ label, href }) => (
             <a
-              key={label}
+              key={`${label}:${href}`}
               href={href}
               onClick={() => setOpen(false)}
               className="text-dim transition-colors hover:text-text"
@@ -253,13 +255,13 @@ export default function HeaderClient({
               {label}
             </a>
           ))}
-          <a
+          {ctaLabel && ctaHref && <a
             href={ctaHref}
             onClick={() => setOpen(false)}
             className="text-[var(--accent-text)]"
           >
             {ctaLabel}
-          </a>
+          </a>}
         </nav>
       )}
     </header>

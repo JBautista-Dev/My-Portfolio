@@ -19,6 +19,7 @@ A personal portfolio website built with Next.js, showcasing my projects, backgro
 - Responsive design
 - Public blog and private post editor with OpenAI drafting and scheduled publishing
 - Project editing and manual image uploads for projects and blog posts
+- Site content editor for page copy, images, navigation, skills, social links, and search metadata
 
 See [Blog admin setup](supabase/README.md#blog-admin-setup) for Supabase access,
 the publishing schedule, and OpenAI configuration.
@@ -70,7 +71,11 @@ npm run lint
 ```
 src/
 └── app/
-    ├── about/           # About page route
+    ├── (portfolio)/     # Public pages with the portfolio header and footer
+    │   ├── about/       # About page route
+    │   ├── blog/        # Blog routes
+    │   └── page.tsx     # Home page
+    ├── admin/           # Admin pages and navigation
     ├── components/      # Reusable UI components
     │   ├── About.tsx
     │   ├── Contact.tsx
@@ -78,8 +83,7 @@ src/
     │   ├── ParallaxHero.tsx
     │   └── Projects.tsx
     ├── globals.css      # Global styles
-    ├── layout.tsx       # Root layout
-    └── page.tsx         # Home page
+    └── layout.tsx       # Root layout
 ```
 
 ## Deployment

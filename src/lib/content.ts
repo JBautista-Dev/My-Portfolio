@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { supabase } from "./supabase";
+import { siteCollectionMarker } from "./site-editor";
 import type { Content, LinkItem, Project, SiteData } from "./types";
 import {
   contentDefaults,
@@ -31,9 +32,8 @@ const fallback: SiteData = {
  * Loads all site content from Supabase.
  *
  * Wrapped in React's `cache` so every component that calls it during one
- * render shares a single round trip. Any table that errors or comes back
- * empty falls back to the repo content, so a paused or misconfigured
- * Supabase project degrades to the current site instead of a blank page.
+ * render shares a single round trip. Failed reads and uninitialized lists
+ * fall back to the repo content. Saved lists can be intentionally empty.
  *
  * The fallback is a safety net for local work, not for production. Missing
  * env vars on the host throw instead, so a misconfigured deploy fails
@@ -61,10 +61,10 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
       .select("*")
       .eq("published", true)
       .order("sort_order").order("id"),
-    supabase.from("skills").select("name, category").order("sort_order"),
-    supabase.from("marquee_items").select("label").order("sort_order"),
-    supabase.from("nav_links").select("label, href").order("sort_order"),
-    supabase.from("social_links").select("label, href").order("sort_order"),
+    supabase.from("skills").select("name, category").order("sort_order").order("id"),
+    supabase.from("marquee_items").select("label").order("sort_order").order("id"),
+    supabase.from("nav_links").select("label, href").order("sort_order").order("id"),
+    supabase.from("social_links").select("label, href").order("sort_order").order("id"),
   ]);
 
   const tables = {
@@ -79,8 +79,6 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
   for (const [table, result] of Object.entries(tables)) {
     if (result.error) {
       console.error(`Supabase read failed for ${table}:`, result.error.message);
-    } else if (table !== "projects" && !result.data?.length) {
-      console.warn(`Supabase returned no rows for ${table} — using defaults.`);
     }
   }
 
@@ -97,17 +95,20 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
 
   const core = pick("core");
   const working = pick("working");
+  const savedSkills = skills.data !== null && contentMap[siteCollectionMarker("skills")] === "true";
 
   return {
     content: contentMap,
     projects: (projects.data as Project[] | null) ?? fallback.projects,
-    coreSkills: core.length ? core : fallback.coreSkills,
-    workingSkills: working.length ? working : fallback.workingSkills,
-    marqueeItems: marquee.data?.length
+    coreSkills: savedSkills || core.length ? core : fallback.coreSkills,
+    workingSkills: savedSkills || working.length ? working : fallback.workingSkills,
+    marqueeItems: marquee.data && (marquee.data.length || contentMap[siteCollectionMarker("marquee_items")] === "true")
       ? marquee.data.map((m) => m.label)
       : fallback.marqueeItems,
-    navLinks: nav.data?.length ? (nav.data as LinkItem[]) : fallback.navLinks,
-    socialLinks: social.data?.length
+    navLinks: nav.data && (nav.data.length || contentMap[siteCollectionMarker("nav_links")] === "true")
+      ? (nav.data as LinkItem[])
+      : fallback.navLinks,
+    socialLinks: social.data && (social.data.length || contentMap[siteCollectionMarker("social_links")] === "true")
       ? (social.data as LinkItem[])
       : fallback.socialLinks,
   };

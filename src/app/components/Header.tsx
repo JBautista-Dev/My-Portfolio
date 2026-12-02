@@ -1,6 +1,7 @@
 import HeaderClient from "./HeaderClient";
 import { getSiteData } from "@/lib/content";
 import { blogVisibilityKeys } from "@/lib/blog-post";
+import { orderLegacyNavigation, siteCollectionMarker } from "@/lib/site-editor";
 
 // Navigation fragments belong to the homepage, including CMS-provided CTAs.
 function homeHref(href: string) {
@@ -14,23 +15,20 @@ function isBlogLink(href: string) {
 export default async function Header() {
   const { content, navLinks } = await getSiteData();
   const showBlog = content[blogVisibilityKeys.menu] === "true";
-  const links = navLinks
+  const ordered = content[siteCollectionMarker("nav_links")] === "true" ? navLinks : orderLegacyNavigation(navLinks);
+  const links = ordered
     .filter((link) => showBlog || !isBlogLink(link.href))
     .map((link) => ({ ...link, href: homeHref(link.href) }));
-  // Existing CMS menus may still place About before Projects.
-  const projects = links.findIndex((link) => link.href === "/#projects");
-  const about = links.findIndex((link) => link.href === "/#about");
-  if (about >= 0 && about < projects) {
-    [links[about], links[projects]] = [links[projects], links[about]];
-  }
   if (showBlog && !links.some((link) => isBlogLink(link.href))) {
     links.push({ label: "Blog", href: "/blog" });
   }
+  const email = content["contact.email"];
   return (
     <HeaderClient
       navLinks={links}
+      brand={{ prefix: content["header.brand_prefix"], suffix: content["header.brand_suffix"], image: content["header.brand_image"] }}
       ctaLabel={content["header.cta_label"]}
-      ctaHref={homeHref(content["header.cta_href"])}
+      ctaHref={homeHref(content["header.cta_href"] || (email ? `mailto:${email}` : ""))}
     />
   );
 }

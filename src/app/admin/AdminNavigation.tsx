@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut } from "./actions";
+import { buttonClass } from "./controls";
+
+export default function AdminNavigation() {
+  const pathname = usePathname();
+  const postsActive = pathname === "/admin" || pathname.startsWith("/admin/posts/");
+  const projectsActive = pathname === "/admin/projects" || pathname.startsWith("/admin/projects/");
+  const contentActive = pathname === "/admin/content";
+  if (!postsActive && !projectsActive && !contentActive) return null;
+
+  const links = [
+    { label: "Blog posts", href: "/admin", active: postsActive },
+    { label: "Projects", href: "/admin/projects", active: projectsActive },
+    { label: "Content", href: "/admin/content", active: contentActive },
+  ];
+
+  return (
+    <header className="border-b border-border bg-panel-a">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-6 py-3">
+        <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-1 sm:gap-2">
+          {links.map(({ label, href, active }) => (
+            <Link key={href} href={href}
+              aria-current={pathname === href ? "page" : active ? "location" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold transition-colors hover:bg-surface-soft ${active ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-muted transition-colors hover:text-text">View portfolio</Link>
+          <form action={signOut}><button type="submit" className={buttonClass}>Sign out</button></form>
+        </div>
+      </div>
+    </header>
+  );
+}

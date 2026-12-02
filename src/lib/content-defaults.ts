@@ -1,40 +1,119 @@
 import type { Project, Skill, LinkItem } from "./types";
 
+export type ContentFieldKind = "text" | "textarea" | "link" | "image" | "email" | "video" | "project";
+export type ContentField = [key: string, value: string, section: string, label: string, kind?: ContentFieldKind];
+
 /**
  * The site's content as it ships in the repo.
  *
  * This is BOTH the fallback (used when Supabase is unconfigured, paused, or
- * unreachable) and the source for supabase/seed.sql. Once Supabase is set up,
- * edit content in the Supabase Table Editor — not here.
+ * unreachable) and the source for supabase/seed.sql. The dashboard uses these
+ * field definitions to edit the same keys in Supabase.
  *
  * Each entry: [key, value, section, label]
  */
-export const contentDefaults: [string, string, string, string][] = [
+export const contentDefaults: ContentField[] = [
   // ---------- Header ----------
+  ["header.brand_prefix", "bau", "header", "Brand text before the mark"],
+  ["header.brand_suffix", "works", "header", "Brand text after the mark"],
+  ["header.brand_image", "", "header", "Logo image", "image"],
   ["header.cta_label", "Get in touch", "header", "Header button text"],
-  ["header.cta_href", "mailto:joshuabautista0531@gmail.com", "header", "Header button link"],
-
-  ["contact.email", "joshuabautista0531@gmail.com", "contact", "Public contact email"],
-  ["work.maya_outcome", "I built a way for Maya’s content team to publish promotions on their own, from the searchable deals listing to each individual offer.", "work", "Maya case study introduction"],
+  ["header.cta_href", "mailto:joshuabautista0531@gmail.com", "header", "Header button link", "link"],
 
   // ---------- Hero ----------
   ["hero.eyebrow", "→ HubSpot CMS & WordPress Developer", "hero", "Small line above the big title"],
+  ["hero.title_first", "Joshua", "hero", "Headline first line"],
+  ["hero.title_second", "Bautista", "hero", "Headline second line"],
   [
     "hero.intro",
     "I build and maintain HubSpot CMS and WordPress sites — HubL modules, HubDB-driven content, and clean, responsive front-end work.",
     "hero",
     "Paragraph under the title",
+    "textarea",
   ],
-  // One row, not one per paragraph. Blank lines split it into paragraphs
-  // when rendered, so the Table Editor stays short and the text is edited
-  // as a single block.
+  ["hero.cta_primary_label", "View projects", "hero", "Primary button text"],
+  ["hero.cta_primary_href", "#projects", "hero", "Primary button link", "link"],
+  ["hero.cta_secondary_label", "Get in touch", "hero", "Secondary button text"],
+  ["hero.cta_secondary_href", "#contact", "hero", "Secondary button link", "link"],
+  ["hero.terminal_prompt", "joshua@bauworks ~ %", "hero", "Terminal title"],
+  ["hero.terminal_cmd_1", "whoami", "hero", "Terminal first command"],
+  ["hero.terminal_out_1", "Joshua Bautista — HubSpot CMS & WordPress Developer", "hero", "Terminal first response"],
+  ["hero.terminal_cmd_2", "stack --list", "hero", "Terminal second command"],
+  ["hero.terminal_out_2", "hubspot · hubl · hubdb · wordpress · php · javascript", "hero", "Terminal second response"],
+  ["hero.terminal_cmd_3", "status > available for work", "hero", "Terminal status command"],
+
+  // ---------- About ----------
+  ["about.heading", "About me", "about", "Homepage heading"],
   [
     "about.intro",
     "I'm a web developer specializing in HubSpot CMS and WordPress. I build and maintain sites for Maya's business units — working with HubL modules, HubDB schema design, and editor-friendly page templates that let content teams manage their own pages without touching code.\n\nI'm strongest on the CMS and front-end side (HTML, CSS, JavaScript), and I'm actively expanding into React, Next.js, and TypeScript through personal projects — including this portfolio, which I built with Next.js and Tailwind. I care about clean, maintainable code and building things that are genuinely easy to use.",
     "about",
     "Intro text — leave a blank line between paragraphs",
+    "textarea",
   ],
-  ["about.page_image", "/assets/wall.jpg", "about", "Image on the /about page"],
+  ["about.page_heading", "Hello! I'm Joshua", "about", "About page heading"],
+  ["about.page_intro", "", "about", "About page biography (optional)", "textarea"],
+  ["about.page_image", "/assets/wall.jpg", "about", "About page image", "image"],
+  ["about.page_image_alt", "About Joshua", "about", "About page image description"],
+  ["about.core_heading", "Core Stack", "about", "Core skills heading"],
+  ["about.core_note", "day-to-day, production work", "about", "Core skills note"],
+  ["about.working_heading", "Working Knowledge", "about", "Working knowledge heading"],
+  ["about.working_note", "built real projects with these — including this site", "about", "Working knowledge note"],
+
+  // ---------- Selected work ----------
+  ["projects.heading", "Selected work", "work", "Projects section heading"],
+  ["work.empty", "No projects have been published yet.", "work", "Empty projects message"],
+  ["work.featured_project", "https://www.maya.ph/deals", "work", "Featured project", "project"],
+  ["work.featured_label", "Case study", "work", "Featured project label"],
+  ["work.featured_intro", "", "work", "Featured project introduction (optional)", "textarea"],
+  ["work.maya_outcome", "I built a way for Maya’s content team to publish promotions on their own, from the searchable deals listing to each individual offer.", "work", "Maya case study introduction", "textarea"],
+  ["work.featured_details", "Implementation details", "work", "Featured project details button"],
+  ["work.featured_cta", "", "work", "Featured project link text (optional)"],
+  ["work.preview_label", "Maya Deals page previews", "preview", "Preview group label"],
+  ["work.preview_error", "The preview couldn’t play. Press the play button to retry.", "preview", "Playback error message"],
+  ["work.listing_label", "Deals listing", "preview", "Listing tab label"],
+  ["work.listing_alt", "Maya’s deals listing with search, category filters and promotion cards.", "preview", "Listing preview description"],
+  ["work.detail_label", "Deal detail", "preview", "Detail tab label"],
+  ["work.detail_alt", "A Maya Personal Loan offer with its expiry date, highlights and eligibility.", "preview", "Detail preview description"],
+  ["work.listing_desktop_poster", "/work/maya-deals/listing-desktop-poster.webp", "preview", "Listing desktop poster", "image"],
+  ["work.listing_mobile_poster", "/work/maya-deals/listing-mobile-poster.webp", "preview", "Listing mobile poster", "image"],
+  ["work.detail_desktop_poster", "/work/maya-deals/detail-desktop-poster.webp", "preview", "Detail desktop poster", "image"],
+  ["work.detail_mobile_poster", "/work/maya-deals/detail-mobile-poster.webp", "preview", "Detail mobile poster", "image"],
+  ["work.listing_desktop_video", "/work/maya-deals/listing-desktop.mp4", "preview", "Listing desktop video URL", "video"],
+  ["work.listing_mobile_video", "/work/maya-deals/listing-mobile.mp4", "preview", "Listing mobile video URL", "video"],
+  ["work.detail_desktop_video", "/work/maya-deals/detail-desktop.mp4", "preview", "Detail desktop video URL", "video"],
+  ["work.detail_mobile_video", "/work/maya-deals/detail-mobile.mp4", "preview", "Detail mobile video URL", "video"],
+
+  // ---------- Contact ----------
+  ["contact.heading_prefix", "Let's Work", "contact", "Heading first part"],
+  ["contact.heading_accent", "Together", "contact", "Highlighted heading text"],
+  ["contact.intro", "Have a project in mind? Send a message here.", "contact", "Introduction", "textarea"],
+  ["contact.email", "joshuabautista0531@gmail.com", "contact", "Public email used when the header button link is blank", "email"],
+  ["contact.label_name", "Name", "contact", "Name field label"],
+  ["contact.label_email", "Email", "contact", "Email field label"],
+  ["contact.label_message", "Message", "contact", "Message field label"],
+  ["contact.submit_label", "Send message", "contact", "Send button text"],
+  ["contact.sending_label", "Sending…", "contact", "Sending text"],
+  ["contact.success_title", "Thanks! Your message is on its way.", "contact", "Confirmation heading"],
+  ["contact.success_body", "I'll get back to you as soon as I can.", "contact", "Confirmation message", "textarea"],
+  ["contact.error_message", "Something went wrong. Please try again.", "contact", "Error message"],
+
+  // ---------- Footer, blog, and search ----------
+  ["footer.copyright", "Joshua Bautista © 2026", "footer", "Copyright line"],
+  ["footer.built_with", "Built with Next.js & Tailwind CSS", "footer", "Credit line"],
+  ["footer.back_to_top", "Back to top", "footer", "Back to top link text"],
+  ["blog.heading", "Blog", "blog", "Blog page heading"],
+  ["blog.intro", "Notes on CMS development, front-end work, and lessons from my projects.", "blog", "Blog introduction", "textarea"],
+  ["blog.empty", "No posts have been published yet.", "blog", "Empty blog message"],
+  ["blog.unavailable", "Posts are temporarily unavailable. Please check back soon.", "blog", "Blog unavailable message"],
+  ["blog.post_unavailable", "Post temporarily unavailable", "blog", "Post unavailable heading"],
+  ["blog.all_posts", "All posts", "blog", "Back to blog link text"],
+  ["seo.title", "Joshua Bautista | Web Developer", "seo", "Site title"],
+  ["seo.description", "HubSpot CMS and WordPress developer specializing in HubL modules, HubDB-driven content, and clean, responsive front-end work.", "seo", "Site description", "textarea"],
+  ["seo.site_name", "Joshua Bautista", "seo", "Name shown after post titles"],
+  ["seo.blog_title", "Blog | Joshua Bautista", "seo", "Blog listing title"],
+  ["seo.blog_description", "Notes on CMS development and front-end work by Joshua Bautista.", "seo", "Blog listing description", "textarea"],
+  ["seo.favicon", "", "seo", "Site icon (optional)", "image"],
 ];
 
 export const projectDefaults: Project[] = [

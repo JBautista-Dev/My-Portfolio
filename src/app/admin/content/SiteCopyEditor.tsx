@@ -1,0 +1,81 @@
+"use client";
+
+import Image from "next/image";
+import { useActionState, useState } from "react";
+import type { ContentField } from "@/lib/content-defaults";
+import { isSiteMedia, siteContentSections, siteFieldLimit, type SiteContentSection } from "@/lib/site-editor";
+import ImageUpload from "../ImageUpload";
+import { inputClass, labelClass, primaryClass } from "../controls";
+import { saveSiteCopy } from "./actions";
+
+export default function SiteCopyEditor({ section, fields, values, projects }: {
+  section: SiteContentSection;
+  fields: ContentField[];
+  values: Record<string, string>;
+  projects: { id: number; title: string; href: string }[];
+}) {
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState(false);
+  const [state, submit, saving] = useActionState(async (_state: { saved?: boolean; error?: string }, form: FormData) => {
+    const result = await saveSiteCopy(section, form);
+    if (result.saved) setEdits({});
+    return result;
+  }, {});
+  const dirty = Object.keys(edits).some((key) => edits[key] !== values[key]);
+
+  return (
+    <form action={submit} aria-label={`${siteContentSections[section]} content`} className="mt-6 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-7">
+      <h2 className="text-xl font-semibold">{siteContentSections[section]}</h2>
+      <fieldset disabled={uploading || saving} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
+        <legend className="sr-only">Editable fields</legend>
+        {fields.map(([key, , , label, kind]) => {
+          const value = edits[key] ?? values[key];
+          const name = edits[key] !== undefined && value !== values[key] ? key : undefined;
+          const edit = (value: string) => setEdits((current) => ({ ...current, [key]: value }));
+          const field = { id: key, name, value, maxLength: siteFieldLimit(kind), className: inputClass };
+          return (
+            <div key={key} className={`grid content-start gap-2 ${kind === "textarea" ? "sm:col-span-2" : ""}`}>
+              <label htmlFor={key} className={labelClass}>{label}</label>
+              {kind === "textarea" ? (
+                <textarea {...field} rows={4} onChange={(event) => edit(event.target.value)} />
+              ) : kind === "project" ? (
+                <FeaturedProjectSelect id={key} name={name} value={value} projects={projects} onChange={edit} />
+              ) : (
+                <input {...field} type={kind === "email" ? "email" : "text"} onChange={(event) => edit(event.target.value)} />
+              )}
+              {kind === "image" && (
+                <div className="grid justify-items-start gap-3">
+                  {value && isSiteMedia(value) && <Image unoptimized src={value} alt="Current image" width={480} height={180}
+                    className="h-24 w-auto max-w-full rounded-lg border border-border-soft object-contain" />}
+                  <ImageUpload label={`Upload ${label.toLowerCase()}`} onUpload={edit} onPendingChange={setUploading} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </fieldset>
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+        <button type="submit" className={primaryClass} disabled={saving || uploading || !dirty}>{saving ? "Saving…" : "Save content"}</button>
+        {state.saved && !dirty && <span role="status" className="text-sm font-medium text-accent-text">Content saved.</span>}
+        {state.error && <p role="alert" className="text-sm text-text">{state.error}</p>}
+      </div>
+    </form>
+  );
+}
+
+function FeaturedProjectSelect({ id, name, value, projects, onChange }: {
+  id: string;
+  name?: string;
+  value: string;
+  projects: { id: number; title: string; href: string }[];
+  onChange: (value: string) => void;
+}) {
+  const selected = projects.find((project) => String(project.id) === value || project.href === value);
+  return (
+    <select id={id} name={name} value={selected?.id ?? value} className={inputClass} onChange={(event) => onChange(event.target.value)}>
+      <option value="">No featured project</option>
+      {value && !selected && <option value={value}>{value}</option>}
+      {projects.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}
+    </select>
+  );
+}

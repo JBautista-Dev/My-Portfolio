@@ -2,6 +2,7 @@ import { getSiteData } from "@/lib/content";
 
 export default async function Marquee() {
   const { marqueeItems } = await getSiteData();
+  if (!marqueeItems.length) return null;
 
   // One repeated group, wide enough to overflow most viewports.
   const group = [...marqueeItems, ...marqueeItems, ...marqueeItems];

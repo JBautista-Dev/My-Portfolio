@@ -4,26 +4,15 @@ import Image from "next/image";
 import { PlayIcon } from "@heroicons/react/24/solid";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { Content } from "@/lib/types";
 
-const views = [
-  {
-    id: "listing",
-    label: "Deals listing",
-    alt: "Maya’s deals listing with search, category filters and promotion cards.",
-  },
-  {
-    id: "detail",
-    label: "Deal detail",
-    alt: "A Maya Personal Loan offer with its expiry date, highlights and eligibility.",
-  },
-] as const;
+const views = ["listing", "detail"] as const;
+type ViewId = (typeof views)[number];
 
-type ViewId = (typeof views)[number]["id"];
-
-export default function MayaDealsPreview() {
+export default function MayaDealsPreview({ content }: { content: Content }) {
   const panel = useRef<HTMLFieldSetElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [player, setPlayer] = useState<{ view: ViewId; clip: string } | null>(null);
+  const [player, setPlayer] = useState<{ view: ViewId; clip: string; poster: string } | null>(null);
   const [failed, setFailed] = useState<ViewId | null>(null);
 
   function showPoster() {
@@ -50,10 +39,12 @@ export default function MayaDealsPreview() {
 
   function play(view: ViewId) {
     const layout = window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop";
+    const clip = content[`work.${view}_${layout}_video`];
+    if (!clip) return;
     // Keep play() within the tap gesture, including on mobile Safari.
     flushSync(() => {
       setFailed(null);
-      setPlayer({ view, clip: `/work/maya-deals/${view}-${layout}` });
+      setPlayer({ view, clip, poster: content[`work.${view}_${layout}_poster`] });
     });
     const element = video.current;
     if (!element) return;
@@ -68,54 +59,50 @@ export default function MayaDealsPreview() {
 
   return (
     <fieldset ref={panel} className="case-preview grid min-w-0 content-center gap-y-4 border-0 p-4 sm:p-8">
-      <legend className="sr-only">Maya Deals page previews</legend>
+      <legend className="sr-only">{content["work.preview_label"]}</legend>
       <div className="case-switch">
         {views.map((view, index) => (
-          <label key={view.id}>
-            <input className="sr-only" type="radio" name="maya-preview" value={view.id}
+          <label key={view}>
+            <input className="sr-only" type="radio" name="maya-preview" value={view}
               defaultChecked={index === 0} onChange={showPoster} />
-            <span>{view.label}</span>
+            <span>{content[`work.${view}_label`]}</span>
           </label>
         ))}
       </div>
-      {views.map((view) => (
-        <div key={view.id} data-view={view.id}
-          className="case-window relative mx-auto w-full overflow-hidden rounded-lg border border-black/20 bg-black shadow-lg">
-          {player?.view === view.id ? (
-            <video
-              ref={video}
-              src={`${player.clip}.mp4`}
-              poster={`${player.clip}-poster.webp`}
-              aria-label={`Scrolling preview. ${view.alt}`}
-              tabIndex={0}
-              muted
-              playsInline
-              loop
-              controls
-              className="block h-full w-full"
-            />
-          ) : (
-            <>
-              <picture>
-                <source media="(max-width: 767px)" srcSet={`/work/maya-deals/${view.id}-mobile-poster.webp`} />
-                <Image unoptimized src={`/work/maya-deals/${view.id}-desktop-poster.webp`} alt={view.alt}
-                  width={2400} height={1470} className="block h-auto w-full" />
-              </picture>
-              <button type="button" onClick={() => play(view.id)} aria-label={`Play ${view.label} preview`}
-                className="case-play absolute inset-0 grid cursor-pointer place-items-center bg-black/15">
-                <span className="case-play-glass" aria-hidden="true">
-                  <PlayIcon className="size-7 translate-x-px drop-shadow-sm sm:size-8" />
-                </span>
-              </button>
-              {failed === view.id && (
-                <p role="alert" className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/80 p-2 text-center text-sm text-white">
-                  The preview couldn’t play. Press the play button to retry.
-                </p>
-              )}
-            </>
-          )}
-        </div>
-      ))}
+      {views.map((view) => {
+        const label = content[`work.${view}_label`];
+        const alt = content[`work.${view}_alt`];
+        const desktopPoster = content[`work.${view}_desktop_poster`];
+        const mobilePoster = content[`work.${view}_mobile_poster`];
+        return (
+          <div key={view} data-view={view}
+            className="case-window relative mx-auto w-full overflow-hidden rounded-lg border border-black/20 bg-black shadow-lg">
+            {player?.view === view ? (
+              <video ref={video} src={player.clip} poster={player.poster || undefined}
+                aria-label={`Scrolling preview. ${alt}`} tabIndex={0} muted playsInline loop controls className="block h-full w-full" />
+            ) : (
+              <>
+                {(desktopPoster || mobilePoster) && <picture>
+                  {mobilePoster && <source media="(max-width: 767px)" srcSet={mobilePoster} />}
+                  <Image unoptimized src={desktopPoster || mobilePoster} alt={alt}
+                    width={2400} height={1470} className="block h-auto w-full" />
+                </picture>}
+                <button type="button" onClick={() => play(view)} aria-label={`Play ${label} preview`}
+                  className="case-play absolute inset-0 grid cursor-pointer place-items-center bg-black/15">
+                  <span className="case-play-glass" aria-hidden="true">
+                    <PlayIcon className="size-7 translate-x-px drop-shadow-sm sm:size-8" />
+                  </span>
+                </button>
+                {failed === view && (
+                  <p role="alert" className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/80 p-2 text-center text-sm text-white">
+                    {content["work.preview_error"]}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        );
+      })}
     </fieldset>
   );
 }

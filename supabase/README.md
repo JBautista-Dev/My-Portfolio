@@ -29,6 +29,11 @@ Every table has `sort_order` — lower numbers appear first.
 
 ## Editing content
 
+Run [`migrate-site-editor.sql`](./migrate-site-editor.sql) after the blog admin
+setup migration. Then open **Content** in the admin menu to edit site copy,
+images, search metadata, and the lists used for skills and navigation. To upload
+images from the editor, apply the project media migration as well.
+
 Dashboard → Table Editor → pick a table → edit a cell → save.
 
 Changes appear on the live site within an hour. To see them immediately, call
@@ -144,7 +149,7 @@ migration. It adds a thumbnail field to the existing projects table and creates
 the `portfolio-media` Storage bucket. Your existing admin account can manage
 both projects and blog posts.
 
-Open **Manage projects** from `/admin` to create or edit a project. The optional
+Open **Projects** from the admin menu to create or edit a project. The optional
 logo appears in the project tile. The thumbnail appears in the expanded project
 and acts as the tile image when a logo is empty. Select **Show on the portfolio**
 to publish the project. In the blog editor, **Add image** inserts an uploaded

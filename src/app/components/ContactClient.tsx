@@ -1,28 +1,17 @@
 "use client";
 import { useState } from "react";
 import { useReveal } from "./useReveal";
-import type { LinkItem } from "@/lib/types";
+import type { Content, LinkItem } from "@/lib/types";
 
 type Status = "idle" | "sending" | "success" | "error";
 
-// Form wiring, not editable content. These are tied to the markup and the
-// Formspree account, so they live here instead of in site_content.
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/xpqvyjoy";
 
-const FORM = {
-  labelName: "Name",
-  labelEmail: "Email",
-  labelMessage: "Message",
-  submit: "Send message",
-  sending: "Sending…",
-  successTitle: "Thanks! Your message is on its way.",
-  successBody: "I'll get back to you as soon as I can.",
-  error: "Something went wrong. Please try again.",
-} as const;
-
 export default function ContactClient({
+  content,
   socialLinks,
 }: {
+  content: Content;
   socialLinks: LinkItem[];
 }) {
   const { ref, visible } = useReveal<HTMLDivElement>();
@@ -65,27 +54,27 @@ export default function ContactClient({
               className="font-grotesk font-bold tracking-[-0.02em]"
               style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}
             >
-              Let&apos;s Work{" "}
+              {content["contact.heading_prefix"]}{" "}
               <span className="text-[var(--accent-text)]">
-                Together
+                {content["contact.heading_accent"]}
               </span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[1.1rem] leading-[1.6] text-muted">
-              Have a project in mind? Send a message here.
+              {content["contact.intro"]}
             </p>
           </div>
 
           <p className="sr-only" role="status">
-            {status === "sending" && FORM.sending}
-            {status === "success" && FORM.successTitle}
+            {status === "sending" && content["contact.sending_label"]}
+            {status === "success" && content["contact.success_title"]}
           </p>
           {status === "success" ? (
             <div className="mx-auto mt-10 max-w-xl rounded-md border border-border-strong bg-[var(--surface)] px-6 py-8 text-center">
               <p className="font-grotesk text-lg font-bold text-[var(--accent-text)]">
-                {FORM.successTitle}
+                {content["contact.success_title"]}
               </p>
               <p className="mt-2 text-sm text-muted">
-                {FORM.successBody}
+                {content["contact.success_body"]}
               </p>
             </div>
           ) : (
@@ -110,7 +99,7 @@ export default function ContactClient({
                   htmlFor="name"
                   className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted"
                 >
-                  {FORM.labelName}
+                  {content["contact.label_name"]}
                 </label>
                 <input
                   id="name"
@@ -127,7 +116,7 @@ export default function ContactClient({
                   htmlFor="email"
                   className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted"
                 >
-                  {FORM.labelEmail}
+                  {content["contact.label_email"]}
                 </label>
                 <input
                   id="email"
@@ -144,7 +133,7 @@ export default function ContactClient({
                   htmlFor="message"
                   className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted"
                 >
-                  {FORM.labelMessage}
+                  {content["contact.label_message"]}
                 </label>
                 <textarea
                   id="message"
@@ -161,22 +150,22 @@ export default function ContactClient({
                 className="mt-2 rounded-md bg-accent px-7 py-3.5 font-mono text-[13px] uppercase tracking-[0.1em] text-[var(--accent-ink)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {status === "sending"
-                  ? FORM.sending
-                  : FORM.submit}
+                  ? content["contact.sending_label"]
+                  : content["contact.submit_label"]}
               </button>
 
               {status === "error" && (
                 <p role="alert" className="text-center text-sm font-medium text-text">
-                  {FORM.error}
+                  {content["contact.error_message"]}
                 </p>
               )}
             </form>
           )}
 
-          <div className="mt-12 flex justify-center gap-3">
+          {socialLinks.length > 0 && <div className="mt-12 flex flex-wrap justify-center gap-3">
             {socialLinks.map((link) => (
               <a
-                key={link.label}
+                key={`${link.label}:${link.href}`}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -185,7 +174,7 @@ export default function ContactClient({
                 {link.label}
               </a>
             ))}
-          </div>
+          </div>}
         </div>
       </div>
     </section>

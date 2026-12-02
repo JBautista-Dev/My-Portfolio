@@ -25,7 +25,7 @@ export default function AboutClient({
             className="font-grotesk font-bold leading-[1.05] tracking-[-0.02em]"
             style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}
           >
-            About me
+            {content["about.heading"]}
           </h2>
 
           <div>
@@ -44,13 +44,13 @@ export default function AboutClient({
           </div>
         </div>
 
-        <div className="mt-16">
+        {coreSkills.length > 0 && <div className="mt-16">
           <div className="flex items-baseline gap-3">
             <h3 className="font-mono text-[12px] uppercase tracking-[0.2em] text-dim">
-              Core Stack
+              {content["about.core_heading"]}
             </h3>
             <span className="font-mono text-xs text-faint">
-              day-to-day, production work
+              {content["about.core_note"]}
             </span>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -64,15 +64,15 @@ export default function AboutClient({
               </span>
             ))}
           </div>
-        </div>
+        </div>}
 
-        <div className="mt-10">
+        {workingSkills.length > 0 && <div className="mt-10">
           <div className="flex items-baseline gap-3">
             <h3 className="font-mono text-[12px] uppercase tracking-[0.2em] text-dim">
-              Working Knowledge
+              {content["about.working_heading"]}
             </h3>
             <span className="font-mono text-xs text-faint">
-              built real projects with these — including this site
+              {content["about.working_note"]}
             </span>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -86,7 +86,7 @@ export default function AboutClient({
               </span>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );

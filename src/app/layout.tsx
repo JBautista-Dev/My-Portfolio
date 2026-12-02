@@ -1,5 +1,3 @@
-import Header from "./components/Header";
-import Footer from "./components/Footer";
 import type { Metadata } from "next";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
@@ -36,9 +34,7 @@ export default function RootLayout({
         />
       </head>
       <body id="top" className="antialiased">
-        <Header />
         {children}
-        <Footer />
       </body>
     </html>
   );

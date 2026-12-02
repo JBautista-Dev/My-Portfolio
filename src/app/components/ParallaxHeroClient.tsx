@@ -6,6 +6,8 @@ import type { Content } from "@/lib/types";
 export default function ParallaxHeroClient({ content }: { content: Content }) {
   const glowRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const showPrimary = content["hero.cta_primary_label"] && content["hero.cta_primary_href"];
+  const showSecondary = content["hero.cta_secondary_label"] && content["hero.cta_secondary_href"];
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -65,10 +67,10 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
               } as CSSProperties
             }
           >
-            Joshua
+            {content["hero.title_first"]}
             <br />
             <span className="text-[var(--accent-text)]">
-              Bautista
+              {content["hero.title_second"]}
             </span>
             <span aria-hidden="true" className="cursor-blink text-[var(--accent-text)]">_</span>
           </h1>
@@ -78,23 +80,23 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
           >
             {content["hero.intro"]}
           </p>
-          <div
+          {(showPrimary || showSecondary) && <div
             className="reveal-hero mt-9 flex flex-wrap gap-4"
             style={{ "--d": "320ms" } as CSSProperties}
           >
-            <a
-              href="#projects"
+            {showPrimary && <a
+              href={content["hero.cta_primary_href"]}
               className="rounded-md bg-accent px-4 py-3 font-mono sm:px-6 text-[13px] uppercase tracking-[0.1em] text-[var(--accent-ink)] transition-transform hover:-translate-y-0.5"
             >
-              View projects
-            </a>
-            <a
-              href="#contact"
+              {content["hero.cta_primary_label"]}
+            </a>}
+            {showSecondary && <a
+              href={content["hero.cta_secondary_href"]}
               className="rounded-md border border-border-strong px-4 py-3 font-mono sm:px-6 text-[13px] uppercase tracking-[0.1em] text-text transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
             >
-              Get in touch
-            </a>
-          </div>
+              {content["hero.cta_secondary_label"]}
+            </a>}
+          </div>}
         </div>
 
         {/* Right column — terminal card */}
@@ -115,28 +117,28 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
               <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
               <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
               <span className="ml-3 font-mono text-[12px] text-faint">
-                joshua@bauworks ~ %
+                {content["hero.terminal_prompt"]}
               </span>
             </div>
             {/* Body */}
             <div className="space-y-4 p-6 font-mono text-[13px] leading-relaxed">
               <div>
                 <span className="text-[var(--accent-text)]">$</span>{" "}
-                <span className="text-text">whoami</span>
+                <span className="text-text">{content["hero.terminal_cmd_1"]}</span>
                 <div className="mt-1 text-dim">
-                  Joshua Bautista — HubSpot CMS & WordPress Developer
+                  {content["hero.terminal_out_1"]}
                 </div>
               </div>
               <div>
                 <span className="text-[var(--accent-text)]">$</span>{" "}
-                <span className="text-text">stack --list</span>
+                <span className="text-text">{content["hero.terminal_cmd_2"]}</span>
                 <div className="mt-1 text-dim">
-                  hubspot · hubl · hubdb · wordpress · php · javascript
+                  {content["hero.terminal_out_2"]}
                 </div>
               </div>
               <div>
                 <span className="text-[var(--accent-text)]">$</span>{" "}
-                <span className="text-text">status &gt; available for work</span>
+                <span className="text-text">{content["hero.terminal_cmd_3"]}</span>
                 <span aria-hidden="true" className="cursor-blink text-[var(--accent-text)]">_</span>
               </div>
             </div>

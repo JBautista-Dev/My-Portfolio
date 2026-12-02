@@ -1,5 +1,5 @@
 import { requireBlogAdmin } from "@/lib/admin-auth";
-import { contentDefaults, marqueeDefaults, navLinkDefaults, skillDefaults, socialLinkDefaults } from "@/lib/content-defaults";
+import { contentDefaults, coreSkillsLabelKey, getCoreSkillsLabel, getTerminalContent, legacyCoreSkillsKeys, legacyTerminalKeys, marqueeDefaults, navLinkDefaults, skillDefaults, socialLinkDefaults, terminalContentKey } from "@/lib/content-defaults";
 import { collectionForSection, orderLegacyNavigation, siteCollectionMarker, siteContentSections, type SiteCollection, type SiteCollectionRow, type SiteContentSection } from "@/lib/site-editor";
 import ContentSectionLink from "./ContentSectionLink";
 import SiteCollectionEditor from "./SiteCollectionEditor";
@@ -24,6 +24,8 @@ export default async function SiteContentPage({ searchParams }: { searchParams: 
   const fields = contentDefaults.filter(([, , group]) => group === section);
   const collection = collectionForSection[section];
   const keys = fields.map(([key]) => key);
+  if (section === "hero") keys.push(...legacyTerminalKeys);
+  if (section === "about") keys.push(...legacyCoreSkillsKeys);
   if (collection) keys.push(siteCollectionMarker(collection));
   const columns = collection === "skills" ? "id, name, category" : collection === "marquee_items" ? "id, label" : "id, label, href";
 
@@ -32,8 +34,12 @@ export default async function SiteContentPage({ searchParams }: { searchParams: 
     collection ? client.from(collection).select(columns).order("sort_order").order("id").returns<SiteCollectionRow[]>() : null,
     section === "work" ? client.from("projects").select("id, title, href").eq("published", true).order("sort_order") : null,
   ]);
-  const values = Object.fromEntries(fields.map(([key, fallback]) => [key, fallback]));
-  for (const { key, value } of copy.data ?? []) values[key] = value;
+  const savedValues = Object.fromEntries((copy.data ?? []).map(({ key, value }) => [key, value]));
+  const values = Object.fromEntries(fields.map(([key, fallback]) => {
+    if (key === terminalContentKey) return [key, getTerminalContent(savedValues)];
+    if (key === coreSkillsLabelKey) return [key, getCoreSkillsLabel(savedValues)];
+    return [key, savedValues[key] ?? fallback];
+  }));
 
   return (
     <>
@@ -56,7 +62,7 @@ export default async function SiteContentPage({ searchParams }: { searchParams: 
         <p role="alert" className="mt-6 text-muted">This list could not be loaded. Refresh the page to try again.</p>
       ) : (
         <SiteCollectionEditor key={collection} collection={collection} expected={list?.data ?? []}
-          rows={visibleRows(collection, list?.data ?? [], values[siteCollectionMarker(collection)] === "true")} />
+          rows={visibleRows(collection, list?.data ?? [], savedValues[siteCollectionMarker(collection)] === "true")} />
       ))}
     </>
   );

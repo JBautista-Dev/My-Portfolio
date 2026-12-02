@@ -4,17 +4,21 @@ import { siteCollectionMarker } from "./site-editor";
 import type { Content, LinkItem, Project, SiteData } from "./types";
 import {
   contentDefaults,
+  getCoreSkillsCopy,
+  getTerminalContent,
   marqueeDefaults,
   navLinkDefaults,
   projectDefaults,
   skillDefaults,
   socialLinkDefaults,
+  terminalContentKey,
 } from "./content-defaults";
 
 /** Repo content as a plain key -> value map. */
-const defaultContent: Content = Object.fromEntries(
-  contentDefaults.map(([key, value]) => [key, value])
-);
+const defaultContent: Content = {
+  ...Object.fromEntries(contentDefaults.map(([key, value]) => [key, value])),
+  ...getCoreSkillsCopy({}),
+};
 
 const fallback: SiteData = {
   content: defaultContent,
@@ -84,10 +88,16 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
 
   // Database values layered over the repo defaults: a key missing from the
   // table keeps its shipped text rather than rendering as blank.
-  const contentMap: Content = { ...defaultContent };
+  const savedContent: Content = {};
   for (const row of content.data ?? []) {
-    if (row.key && typeof row.value === "string") contentMap[row.key] = row.value;
+    if (row.key && typeof row.value === "string") savedContent[row.key] = row.value;
   }
+  const contentMap: Content = {
+    ...defaultContent,
+    ...savedContent,
+    [terminalContentKey]: getTerminalContent(savedContent),
+    ...getCoreSkillsCopy(savedContent),
+  };
 
   const skillRows = skills.data ?? [];
   const pick = (category: string) =>

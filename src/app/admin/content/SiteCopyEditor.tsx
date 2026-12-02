@@ -29,15 +29,26 @@ export default function SiteCopyEditor({ section, fields, values, projects }: {
       <fieldset disabled={uploading || saving} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
         <legend className="sr-only">Editable fields</legend>
         {fields.map(([key, , , label, kind]) => {
+          const isTerminal = kind === "terminal";
+          const isCoreSkills = kind === "core-skills";
+          const multiline = isTerminal || kind === "textarea";
+          const help = isTerminal ? (
+            <>Use the first line for the window title. Start each command with <code>$</code> followed by a space.</>
+          ) : isCoreSkills ? (
+            <>Use <code>|</code> between the heading and note.</>
+          ) : null;
           const value = edits[key] ?? values[key];
           const name = edits[key] !== undefined && value !== values[key] ? key : undefined;
           const edit = (value: string) => setEdits((current) => ({ ...current, [key]: value }));
-          const field = { id: key, name, value, maxLength: siteFieldLimit(kind), className: inputClass };
+          const field = { id: key, name, value, maxLength: siteFieldLimit(kind), className: inputClass, "aria-describedby": help ? `${key}-help` : undefined };
           return (
-            <div key={key} className={`grid content-start gap-2 ${kind === "textarea" ? "sm:col-span-2" : ""}`}>
+            <div key={key} className={`grid content-start gap-2 ${multiline || isCoreSkills ? "sm:col-span-2" : ""}`}>
               <label htmlFor={key} className={labelClass}>{label}</label>
-              {kind === "textarea" ? (
-                <textarea {...field} rows={4} onChange={(event) => edit(event.target.value)} />
+              {help && <p id={`${key}-help`} className="text-sm text-muted">{help}</p>}
+              {multiline ? (
+                <textarea {...field} rows={isTerminal ? 8 : 4} className={isTerminal ? `${inputClass} font-mono` : inputClass}
+                  spellCheck={isTerminal ? false : undefined}
+                  onChange={(event) => edit(event.target.value)} />
               ) : kind === "project" ? (
                 <FeaturedProjectSelect id={key} name={name} value={value} projects={projects} onChange={edit} />
               ) : (

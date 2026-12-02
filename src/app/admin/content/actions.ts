@@ -21,8 +21,10 @@ export async function saveSiteCopy(section: SiteContentSection, form: FormData):
   for (const [key, , group, label, kind] of contentDefaults) {
     if (group !== section || !form.has(key)) continue;
     const value = form.get(key);
-    if (typeof value !== "string" || value.length > siteFieldLimit(kind)) return { error: `${label} is too long.` };
-    const text = value.trim();
+    if (typeof value !== "string") return { error: `${label} is too long.` };
+    const normalized = kind === "terminal" ? value.replace(/\r\n?/g, "\n") : value;
+    if (normalized.length > siteFieldLimit(kind)) return { error: `${label} is too long.` };
+    const text = kind === "terminal" ? normalized : normalized.trim();
     if (text && kind === "link" && !isSiteLink(text)) return { error: `${label} needs a valid link.` };
     if (text && kind === "project" && !/^[1-9][0-9]*$/.test(text)) return { error: "Choose a featured project from the list." };
     if (text && (kind === "image" || kind === "video") && !isSiteMedia(text)) return { error: `${label} needs an HTTPS URL or a local asset path.` };

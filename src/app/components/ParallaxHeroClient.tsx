@@ -8,6 +8,7 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const showPrimary = content["hero.cta_primary_label"] && content["hero.cta_primary_href"];
   const showSecondary = content["hero.cta_secondary_label"] && content["hero.cta_secondary_href"];
+  const [terminalTitle, ...terminalLines] = content["hero.terminal_content"].split("\n");
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -102,7 +103,7 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
         {/* Right column — terminal card */}
         <div
           ref={cardRef}
-          className="reveal-hero hidden will-change-transform md:block"
+          className="reveal-hero hidden min-w-0 will-change-transform md:block"
           style={{ "--d": "240ms" } as CSSProperties}
         >
           <div
@@ -113,34 +114,24 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
           >
             {/* Titlebar */}
             <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-              <span className="h-3 w-3 rounded-full bg-[#ff5f56]" />
-              <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#27c93f]" />
-              <span className="ml-3 font-mono text-[12px] text-faint">
-                {content["hero.terminal_prompt"]}
+              <span className="h-3 w-3 shrink-0 rounded-full bg-[#ff5f56]" />
+              <span className="h-3 w-3 shrink-0 rounded-full bg-[#ffbd2e]" />
+              <span className="h-3 w-3 shrink-0 rounded-full bg-[#27c93f]" />
+              <span className="ml-3 font-mono text-[12px] whitespace-pre-wrap text-faint [overflow-wrap:anywhere]">
+                {terminalTitle}
               </span>
             </div>
             {/* Body */}
-            <div className="space-y-4 p-6 font-mono text-[13px] leading-relaxed">
-              <div>
-                <span className="text-[var(--accent-text)]">$</span>{" "}
-                <span className="text-text">{content["hero.terminal_cmd_1"]}</span>
-                <div className="mt-1 text-dim">
-                  {content["hero.terminal_out_1"]}
-                </div>
-              </div>
-              <div>
-                <span className="text-[var(--accent-text)]">$</span>{" "}
-                <span className="text-text">{content["hero.terminal_cmd_2"]}</span>
-                <div className="mt-1 text-dim">
-                  {content["hero.terminal_out_2"]}
-                </div>
-              </div>
-              <div>
-                <span className="text-[var(--accent-text)]">$</span>{" "}
-                <span className="text-text">{content["hero.terminal_cmd_3"]}</span>
-                <span aria-hidden="true" className="cursor-blink text-[var(--accent-text)]">_</span>
-              </div>
+            <div className="p-6 font-mono text-[13px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+              {terminalLines.map((line, index) => {
+                const command = line.startsWith("$ ");
+                return (
+                  <div key={index} className={`min-h-[1lh] ${command ? "text-text" : "text-dim"}`}>
+                    {command ? <><span className="text-[var(--accent-text)]">$</span>{line.slice(1)}</> : line}
+                    {index === terminalLines.length - 1 && <span aria-hidden="true" className="cursor-blink text-[var(--accent-text)]">_</span>}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

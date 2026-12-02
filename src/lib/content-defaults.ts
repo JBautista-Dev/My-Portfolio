@@ -1,7 +1,65 @@
-import type { Project, Skill, LinkItem } from "./types";
+import type { Content, Project, Skill, LinkItem } from "./types";
 
-export type ContentFieldKind = "text" | "textarea" | "link" | "image" | "email" | "video" | "project";
+export type ContentFieldKind = "text" | "textarea" | "terminal" | "core-skills" | "link" | "image" | "email" | "video" | "project";
 export type ContentField = [key: string, value: string, section: string, label: string, kind?: ContentFieldKind];
+
+export const terminalContentKey = "hero.terminal_content";
+
+const legacyTerminalDefaults = {
+  "hero.terminal_prompt": "joshua@bauworks ~ %",
+  "hero.terminal_cmd_1": "whoami",
+  "hero.terminal_out_1": "Joshua Bautista — HubSpot CMS & WordPress Developer",
+  "hero.terminal_cmd_2": "stack --list",
+  "hero.terminal_out_2": "hubspot · hubl · hubdb · wordpress · php · javascript",
+  "hero.terminal_cmd_3": "status > available for work",
+};
+
+export const legacyTerminalKeys = Object.keys(legacyTerminalDefaults);
+
+export function getTerminalContent(saved: Content) {
+  const transcript = saved[terminalContentKey];
+  if (transcript !== undefined) return transcript.replace(/\r\n?/g, "\n");
+
+  const legacyValue = (key: keyof typeof legacyTerminalDefaults) => saved[key] ?? legacyTerminalDefaults[key];
+  return [
+    legacyValue("hero.terminal_prompt"),
+    `$ ${legacyValue("hero.terminal_cmd_1")}`,
+    legacyValue("hero.terminal_out_1"),
+    "",
+    `$ ${legacyValue("hero.terminal_cmd_2")}`,
+    legacyValue("hero.terminal_out_2"),
+    "",
+    `$ ${legacyValue("hero.terminal_cmd_3")}`,
+  ].join("\n").replace(/\r\n?/g, "\n");
+}
+
+export const coreSkillsLabelKey = "about.core_skills_label";
+export const legacyCoreSkillsKeys = ["about.core_heading", "about.core_note"] as const;
+const [coreHeadingKey, coreNoteKey] = legacyCoreSkillsKeys;
+
+export function getCoreSkillsCopy(saved: Content) {
+  const label = saved[coreSkillsLabelKey];
+  if (label === undefined) {
+    return {
+      [coreHeadingKey]: saved[coreHeadingKey] ?? "Core Stack",
+      [coreNoteKey]: saved[coreNoteKey] ?? "day-to-day, production work",
+    };
+  }
+
+  const separator = label.indexOf("|");
+  return {
+    [coreHeadingKey]: (separator === -1 ? label : label.slice(0, separator)).trim(),
+    [coreNoteKey]: separator === -1 ? "" : label.slice(separator + 1).trim(),
+  };
+}
+
+export function getCoreSkillsLabel(saved: Content) {
+  const label = saved[coreSkillsLabelKey];
+  if (label !== undefined) return label;
+
+  const { [coreHeadingKey]: heading, [coreNoteKey]: note } = getCoreSkillsCopy(saved);
+  return note ? `${heading} | ${note}`.trimStart() : heading;
+}
 
 /**
  * The site's content as it ships in the repo.
@@ -35,12 +93,7 @@ export const contentDefaults: ContentField[] = [
   ["hero.cta_primary_href", "#projects", "hero", "Primary button link", "link"],
   ["hero.cta_secondary_label", "Get in touch", "hero", "Secondary button text"],
   ["hero.cta_secondary_href", "#contact", "hero", "Secondary button link", "link"],
-  ["hero.terminal_prompt", "joshua@bauworks ~ %", "hero", "Terminal title"],
-  ["hero.terminal_cmd_1", "whoami", "hero", "Terminal first command"],
-  ["hero.terminal_out_1", "Joshua Bautista — HubSpot CMS & WordPress Developer", "hero", "Terminal first response"],
-  ["hero.terminal_cmd_2", "stack --list", "hero", "Terminal second command"],
-  ["hero.terminal_out_2", "hubspot · hubl · hubdb · wordpress · php · javascript", "hero", "Terminal second response"],
-  ["hero.terminal_cmd_3", "status > available for work", "hero", "Terminal status command"],
+  [terminalContentKey, getTerminalContent({}), "hero", "Terminal window content", "terminal"],
 
   // ---------- About ----------
   ["about.heading", "About me", "about", "Homepage heading"],
@@ -55,8 +108,7 @@ export const contentDefaults: ContentField[] = [
   ["about.page_intro", "", "about", "About page biography (optional)", "textarea"],
   ["about.page_image", "/assets/wall.jpg", "about", "About page image", "image"],
   ["about.page_image_alt", "About Joshua", "about", "About page image description"],
-  ["about.core_heading", "Core Stack", "about", "Core skills heading"],
-  ["about.core_note", "day-to-day, production work", "about", "Core skills note"],
+  [coreSkillsLabelKey, getCoreSkillsLabel({}), "about", "Core skills heading and note", "core-skills"],
   ["about.working_heading", "Working Knowledge", "about", "Working knowledge heading"],
   ["about.working_note", "built real projects with these — including this site", "about", "Working knowledge note"],
 

@@ -34,7 +34,8 @@ export function orderLegacyNavigation<T extends LinkItem>(links: T[]) {
 }
 
 export function siteFieldLimit(kind: ContentFieldKind = "text") {
-  if (kind === "textarea") return 10000;
+  if (kind === "textarea" || kind === "terminal") return 10000;
+  if (kind === "core-skills") return 643;
   if (kind === "link" || kind === "image" || kind === "video" || kind === "project") return 2048;
   if (kind === "email") return 254;
   return 320;

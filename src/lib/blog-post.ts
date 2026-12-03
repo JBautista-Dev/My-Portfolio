@@ -1,5 +1,6 @@
 export const postLimits = { title: 140, slug: 100, excerpt: 320, body: 30000 };
 export const draftInputLimits = { topic: 200, notes: 6000, sources: 5, sourceUrl: 2048 };
+export const blogImagePromptLimit = 1000;
 export const blogTimeZone = "Asia/Manila";
 export const blogVisibilityKeys = {
   menu: "header.blog_menu_enabled",

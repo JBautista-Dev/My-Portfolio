@@ -12,12 +12,14 @@ export default function AdminNavigation({ remainingMs }: { remainingMs: number }
   const postsActive = pathname === "/admin" || pathname.startsWith("/admin/posts/");
   const projectsActive = pathname === "/admin/projects" || pathname.startsWith("/admin/projects/");
   const contentActive = pathname === "/admin/content";
-  if (!postsActive && !projectsActive && !contentActive) return null;
+  const mediaActive = pathname === "/admin/media/library";
+  if (!postsActive && !projectsActive && !contentActive && !mediaActive) return null;
 
   const links = [
     { label: "Blog posts", href: "/admin", active: postsActive },
     { label: "Projects", href: "/admin/projects", active: projectsActive },
     { label: "Content", href: "/admin/content", active: contentActive },
+    { label: "Media", href: "/admin/media/library", active: mediaActive },
   ];
 
   return (

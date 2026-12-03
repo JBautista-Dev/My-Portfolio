@@ -1,12 +1,32 @@
 import { NextResponse } from "next/server";
 import { getBlogAdmin } from "@/lib/admin-auth";
-import { maxPortfolioImageBytes, portfolioMediaBucket } from "@/lib/portfolio-media";
+import { storePortfolioImage } from "@/lib/portfolio-image";
+import { isPortfolioMediaUrl, maxPortfolioImageBytes, portfolioMediaBucket } from "@/lib/portfolio-media";
 
-function imageExtension(bytes: Buffer) {
-  if (bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return "png";
-  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "jpg";
-  if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "webp";
-  return null;
+const mediaPageSize = 12;
+
+export async function GET(request: Request) {
+  const admin = await getBlogAdmin();
+  if (admin.state !== "admin") return NextResponse.json({ error: "Sign in to view the media library." }, { status: 403 });
+
+  const offset = Number(new URL(request.url).searchParams.get("offset") ?? 0);
+  if (!Number.isSafeInteger(offset) || offset < 0) return NextResponse.json({ error: "Invalid media page." }, { status: 400 });
+
+  const bucket = admin.client.storage.from(portfolioMediaBucket);
+  const { data, error } = await bucket.list("", {
+    limit: mediaPageSize + 1, offset, sortBy: { column: "created_at", order: "desc" },
+  });
+  if (error) {
+    console.error("Portfolio media listing failed:", error.name);
+    return NextResponse.json({ error: "The media library could not be loaded. Try again." }, { status: 502 });
+  }
+
+  const images = data.slice(0, mediaPageSize).flatMap(({ id, name, created_at }) => {
+    if (!id || !created_at || !Number.isFinite(Date.parse(created_at))) return [];
+    const { publicUrl } = bucket.getPublicUrl(name).data;
+    return isPortfolioMediaUrl(publicUrl) ? [{ url: publicUrl, createdAt: created_at }] : [];
+  });
+  return NextResponse.json({ images, nextOffset: data.length > mediaPageSize ? offset + mediaPageSize : null });
 }
 
 export async function POST(request: Request) {
@@ -32,21 +52,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Choose an image up to 4 MB." }, { status: 413 });
   }
 
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const extension = imageExtension(bytes);
-  if (!extension) return NextResponse.json({ error: "Choose a JPEG, PNG, or WebP image." }, { status: 415 });
-
-  const bucket = admin.client.storage.from(portfolioMediaBucket);
-  const path = `${crypto.randomUUID()}.${extension}`;
-  const { error } = await bucket.upload(path, bytes, {
-    contentType: extension === "jpg" ? "image/jpeg" : `image/${extension}`,
-    cacheControl: "31536000",
-  });
-
-  if (error) {
-    console.error("Portfolio image upload failed:", error.name);
-    return NextResponse.json({ error: "The image could not be uploaded. Check the Storage setup or try again." }, { status: 502 });
-  }
-
-  return NextResponse.json({ url: bucket.getPublicUrl(path).data.publicUrl });
+  const result = await storePortfolioImage(admin.client, Buffer.from(await file.arrayBuffer()));
+  return result.error ? NextResponse.json({ error: result.error }, { status: result.status }) : NextResponse.json({ url: result.url });
 }

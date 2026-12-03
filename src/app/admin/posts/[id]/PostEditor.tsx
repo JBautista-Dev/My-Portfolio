@@ -1,13 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
-import { draftInputLimits, escapeMarkdownLabel, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogPost } from "@/lib/blog-post";
+import { blogImagePromptLimit, draftInputLimits, escapeMarkdownLabel, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogPost } from "@/lib/blog-post";
 import { generateDraft, savePost } from "../../actions";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import ImageUpload from "../../ImageUpload";
+import { uploadMedia } from "../../upload-media";
+import { generateArticleImage } from "../image-actions";
+import RichArticleEditor from "./RichArticleEditor";
 
 const draftCostFormat = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,
@@ -23,6 +27,12 @@ const suggestedTopics = [
   "How to get a stalled personal project moving again",
 ];
 
+const editorViews = { visual: "Visual", markdown: "Markdown", preview: "Preview" } as const;
+
+function formatCost(costUsd: number) {
+  return `${costUsd > 0 && costUsd < 0.0001 ? "<$0.0001" : draftCostFormat.format(costUsd)} USD`;
+}
+
 export default function PostEditor({ id, post, aiEnabled }: { id: string; post: BlogPost | null; aiEnabled: boolean }) {
   const [writingMode, setWritingMode] = useState<"manual" | "ai">("manual");
   const [draftTopic, setDraftTopic] = useState("");
@@ -31,15 +41,22 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
   const [body, setBody] = useState(post?.body ?? "");
   const [schedule, setSchedule] = useState(toScheduleInput(post?.scheduled_at ?? null));
-  const [preview, setPreview] = useState(false);
+  const [editorView, setEditorView] = useState<keyof typeof editorViews>("visual");
   const [imageAlt, setImageAlt] = useState("");
-  const [imageMessage, setImageMessage] = useState("");
+  const [imagePrompt, setImagePrompt] = useState("");
+  const [generatedImage, setGeneratedImage] = useState<{ preview: string; description: string; costUsd?: number | null } | null>(null);
+  const [imageMessage, setImageMessage] = useState<{ text: string; error?: boolean; costUsd?: number | null } | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [generatingImage, startImageGeneration] = useTransition();
+  const [savingImage, startImageSave] = useTransition();
   const [draftMessage, setDraftMessage] = useState<{ text: string; error?: boolean; costUsd?: number | null } | null>(null);
   const [generating, startGeneration] = useTransition();
   const [saveState, submitPost, saving] = useActionState(savePost.bind(null, id, post?.updated_at ?? null), {});
   const titleInput = useRef<HTMLInputElement>(null);
-  const busy = saving || generating || uploading;
+  const busy = saving || generating || uploading || generatingImage || savingImage;
+  const preview = editorView === "preview";
+  const bodyTooLong = body.length > postLimits.body;
+  const imageSubject = imagePrompt.trim() || title.trim();
   const isPublished = post?.status === "published";
   const saveLabel = post?.status === "draft" || !post ? "Save draft" : "Save changes";
 
@@ -47,15 +64,49 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
     if (writingMode === "manual" && !generating && draftMessage && !draftMessage.error) titleInput.current?.focus();
   }, [writingMode, generating, draftMessage]);
 
-  function addArticleImage(url: string) {
-    const article = `${body.trimEnd()}\n\n![${escapeMarkdownLabel(imageAlt)}](<${url}>)`.trimStart();
+  function addArticleImage(url: string, alt = imageAlt, costUsd?: number | null) {
+    const article = `${body.trimEnd()}\n\n![${escapeMarkdownLabel(alt)}](<${url}>)`.trimStart();
     if (article.length > postLimits.body) {
-      setImageMessage("The article is too long to add an image. Shorten it and try again.");
+      setImageMessage({ text: "The article is too long to add an image. Shorten it and try again.", error: true, costUsd });
       return;
     }
     setBody(article);
     setImageAlt("");
-    setImageMessage("Image added at the end of the article.");
+    setImageMessage({ text: "Image added at the end of the article.", costUsd });
+  }
+
+  function generateImage() {
+    if (!imageSubject || busy) return;
+    setImageMessage(null);
+    startImageGeneration(async () => {
+      try {
+        const result = await generateArticleImage(imageSubject);
+        if (!result.preview) {
+          setImageMessage({ text: result.error ?? "The image request failed. Try again.", error: true, costUsd: result.costUsd });
+          return;
+        }
+        setGeneratedImage({ preview: result.preview, description: imageSubject.slice(0, 200), costUsd: result.costUsd });
+      } catch {
+        setImageMessage({ text: "The image request failed. Try again.", error: true });
+      }
+    });
+  }
+
+  function saveGeneratedImage(insert: boolean) {
+    if (!generatedImage || busy) return;
+    setImageMessage(null);
+    startImageSave(async () => {
+      try {
+        const response = await fetch(generatedImage.preview);
+        const file = new File([await response.blob()], "generated.webp", { type: "image/webp" });
+        const url = await uploadMedia(file);
+        setGeneratedImage(null);
+        if (insert) addArticleImage(url, imageAlt.trim() || generatedImage.description, generatedImage.costUsd);
+        else setImageMessage({ text: "Image saved to the media library.", costUsd: generatedImage.costUsd });
+      } catch (error) {
+        setImageMessage({ text: error instanceof Error ? error.message : "The image could not be saved. Try again.", error: true });
+      }
+    });
   }
 
   function draftFromNotes(form: FormData) {
@@ -76,8 +127,8 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
         setTitle(result.draft.title);
         setExcerpt(result.draft.excerpt);
         setBody(result.draft.body);
-        setPreview(false);
-        setImageMessage("");
+        setEditorView("visual");
+        setImageMessage(null);
         setWritingMode("manual");
         const text = result.uncited
           ? `Draft added to the editor. ${result.uncited} of the requested links did not appear in its citations. Review the sources before publishing.`
@@ -97,7 +148,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
         <dl className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <dt className="text-muted">Estimated generation cost</dt>
           <dd className="font-semibold tabular-nums text-text">
-            {draftMessage.costUsd > 0 && draftMessage.costUsd < 0.0001 ? "<$0.0001" : draftCostFormat.format(draftMessage.costUsd)} USD
+            {formatCost(draftMessage.costUsd)}
           </dd>
         </dl>
       )}
@@ -122,11 +173,13 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
         className={writingMode === "manual" ? "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]" : undefined}>
         <fieldset disabled={busy} className="min-w-0 rounded-2xl border border-border-soft bg-panel-a">
           <legend className="sr-only">Post content</legend>
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-6">
             <span className="font-semibold">Content</span>
-            <div className="flex gap-1" role="group" aria-label="Editor view">
-              <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)} className={`${buttonClass} aria-pressed:bg-surface-soft`}>Write</button>
-              <button type="button" aria-pressed={preview} onClick={() => setPreview(true)} className={`${buttonClass} aria-pressed:bg-surface-soft`}>Preview</button>
+            <div className="flex flex-wrap gap-1" role="group" aria-label="Editor view">
+              {(Object.keys(editorViews) as (keyof typeof editorViews)[]).map((view) => (
+                <button key={view} type="button" aria-pressed={editorView === view} onClick={() => setEditorView(view)}
+                  className={`${buttonClass} aria-pressed:bg-surface-soft`}>{editorViews[view]}</button>
+              ))}
             </div>
           </div>
           <div hidden={preview} className={preview ? "hidden" : "grid gap-5 p-5 sm:p-6"}>
@@ -143,17 +196,60 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               Excerpt
               <textarea name="excerpt" value={excerpt} onChange={(event) => setExcerpt(event.target.value)} rows={3} maxLength={postLimits.excerpt} className={inputClass} />
             </label>
-            <label className={labelClass}>
+            <div hidden={editorView !== "visual"}>
+              <p className={`${labelClass} mb-1.5`}>Article</p>
+              <RichArticleEditor markdown={body} onChange={setBody} disabled={busy} />
+            </div>
+            <label hidden={editorView !== "markdown"} className={editorView === "markdown" ? labelClass : undefined}>
               Article (Markdown)
               <textarea name="body" value={body} onChange={(event) => setBody(event.target.value)} rows={16} maxLength={postLimits.body} className={`${inputClass} font-mono text-sm leading-relaxed`} />
             </label>
-            <div className="flex flex-wrap items-end gap-3 border-t border-border pt-5">
-              <label className={`${labelClass} min-w-48 grow`}>
-                Image description (alt text)
-                <input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} maxLength={200} className={inputClass} />
-              </label>
-              <ImageUpload label="Add image" onUpload={addArticleImage} onPendingChange={setUploading} />
-              {imageMessage && <p role="status" className="w-full text-sm text-muted">{imageMessage}</p>}
+            {bodyTooLong && <p role="alert" className="text-sm text-text">Shorten the article to {postLimits.body.toLocaleString("en-US")} characters before saving.</p>}
+            <div className="grid gap-4 border-t border-border pt-5">
+              <div className="flex flex-wrap items-end gap-3">
+                <label className={`${labelClass} min-w-48 grow`}>
+                  Image description (alt text)
+                  <input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} maxLength={200} className={inputClass} />
+                </label>
+                <ImageUpload label="Add image" onUpload={addArticleImage} onPendingChange={setUploading} />
+              </div>
+              {aiEnabled && (
+                <div className="grid gap-2">
+                  <label className={labelClass}>
+                    AI image prompt
+                    <textarea value={imagePrompt} onChange={(event) => setImagePrompt(event.target.value)} rows={2} maxLength={blogImagePromptLimit}
+                      placeholder="Describe an image or infographic, or leave blank to use the post title" className={inputClass} />
+                  </label>
+                  <button type="button" disabled={!imageSubject} onClick={generateImage} className={`${buttonClass} justify-self-start`}>
+                    <SparklesIcon aria-hidden="true" className="size-4" /> {generatingImage ? "Generating image…" : "Generate image"}
+                  </button>
+                </div>
+              )}
+              {generatedImage && (
+                <section aria-label="Generated image preview" className="grid justify-items-start gap-3 rounded-lg border border-border-soft p-3">
+                  <Image unoptimized src={generatedImage.preview} alt={imageAlt.trim() || generatedImage.description}
+                    width={1536} height={1024} className="h-auto w-full max-w-md rounded-md" />
+                  {generatedImage.costUsd === null && <p className="text-sm text-muted">Estimated image cost unavailable.</p>}
+                  {typeof generatedImage.costUsd === "number" && <p className="text-sm text-muted">Estimated image cost <span className="font-semibold tabular-nums text-text">{formatCost(generatedImage.costUsd)}</span></p>}
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className={primaryClass} disabled={bodyTooLong} onClick={() => saveGeneratedImage(true)}>
+                      {savingImage ? "Saving…" : "Save and insert"}
+                    </button>
+                    <button type="button" className={buttonClass} onClick={() => saveGeneratedImage(false)}>Save to media</button>
+                    <button type="button" className={buttonClass} onClick={() => {
+                      setGeneratedImage(null);
+                      setImageMessage(null);
+                    }}>Discard</button>
+                  </div>
+                </section>
+              )}
+              {imageMessage && (
+                <div role={imageMessage.error ? "alert" : "status"} className="space-y-1 text-sm text-muted">
+                  <p>{imageMessage.text}</p>
+                  {imageMessage.costUsd === null && <p>Estimated image cost unavailable.</p>}
+                  {typeof imageMessage.costUsd === "number" && <p>Estimated image cost <span className="font-semibold tabular-nums text-text">{formatCost(imageMessage.costUsd)}</span></p>}
+                </div>
+              )}
             </div>
           </div>
           {preview && (
@@ -171,21 +267,21 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
           {post?.scheduled_at && <p className="mt-2 text-sm text-muted">Scheduled for {formatPostDateTime(post.scheduled_at)} PHT.</p>}
           {isPublished && <Link href={`/blog/${post.slug}`} className="mt-2 inline-block text-sm font-medium text-accent-text hover:underline">View published post</Link>}
           <div className="mt-4 grid gap-2.5">
-            <button name="intent" value="save" disabled={!title.trim()} className={isPublished ? primaryClass : buttonClass}>{saving ? "Saving…" : saveLabel}</button>
+            <button name="intent" value="save" disabled={!title.trim() || bodyTooLong} className={isPublished ? primaryClass : buttonClass}>{saving ? "Saving…" : saveLabel}</button>
             {!isPublished && (
               <>
-                <button name="intent" value="publish" disabled={!title.trim()} className={primaryClass}>Publish now</button>
+                <button name="intent" value="publish" disabled={!title.trim() || bodyTooLong} className={primaryClass}>Publish now</button>
                 <div className="mt-2 grid gap-2.5 border-t border-border pt-4">
                   <label className={labelClass}>
                     Publish time (PHT)
                     <input name="schedule" type="datetime-local" value={schedule} onChange={(event) => setSchedule(event.target.value)} className={`${inputClass} text-sm [color-scheme:var(--control-color-scheme)]`} />
                   </label>
-                  <button name="intent" value="schedule" disabled={!title.trim() || !schedule} className={buttonClass}>{post?.scheduled_at ? "Reschedule" : "Schedule post"}</button>
+                  <button name="intent" value="schedule" disabled={!title.trim() || !schedule || bodyTooLong} className={buttonClass}>{post?.scheduled_at ? "Reschedule" : "Schedule post"}</button>
                 </div>
               </>
             )}
             {(isPublished || post?.status === "scheduled") && (
-              <button name="intent" value="draft" disabled={!title.trim()} className={buttonClass}>{isPublished ? "Unpublish" : "Cancel schedule"}</button>
+              <button name="intent" value="draft" disabled={!title.trim() || bodyTooLong} className={buttonClass}>{isPublished ? "Unpublish" : "Cancel schedule"}</button>
             )}
           </div>
           {saveState.error && <p role="alert" className="mt-4 text-sm font-medium text-text">{saveState.error}</p>}

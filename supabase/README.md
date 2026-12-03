@@ -149,11 +149,20 @@ migration. It adds a thumbnail field to the existing projects table and creates
 the `portfolio-media` Storage bucket. Your existing admin account can manage
 both projects and blog posts.
 
+Run [`migrate-media-library.sql`](./migrate-media-library.sql) after the project
+media and admin setup migrations. It gives active admins access to list images
+in the existing bucket. Open **Media** in the admin menu to browse and upload
+images, or choose **Choose from media** in an editor to reuse a saved image.
+
 Open **Projects** from the admin menu to create or edit a project. The optional
 logo appears in the project tile. The thumbnail appears in the expanded project
 and acts as the tile image when a logo is empty. Select **Show on the portfolio**
-to publish the project. In the blog editor, **Add image** inserts an uploaded
-image into the article. Both uploaders accept JPEG, PNG, and WebP up to 4 MB each.
+to publish the project. In the blog editor, use **Visual** to format the article,
+**Markdown** to edit its source, and **Preview** to see how it reads. **Add image**
+inserts an uploaded image. **Generate image** uses the OpenAI API key to preview
+one image and display its estimated cost. Select **Save and insert** to use it
+in the article or **Save to media** to keep it for later. Manual uploads accept
+JPEG, PNG, and WebP up to 4 MB each.
 
 The bucket serves public portfolio assets. An uploaded image's direct URL is
 accessible even if the project or post is still a draft. Removing an image

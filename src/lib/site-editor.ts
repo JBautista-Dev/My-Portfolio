@@ -3,10 +3,16 @@ import { isPortfolioMediaUrl } from "./portfolio-media";
 import type { LinkItem } from "./types";
 
 export const siteContentSections = {
-  hero: "Homepage", about: "About", work: "Selected work", preview: "Case study media",
+  hero: "Homepage", about: "About",
   contact: "Contact", header: "Header", footer: "Footer", blog: "Blog page", seo: "Search metadata",
 };
-export type SiteContentSection = keyof typeof siteContentSections;
+
+export const editableContentSections = {
+  ...siteContentSections,
+  work: "Featured case study",
+  preview: "Case study media",
+};
+export type SiteContentSection = keyof typeof editableContentSections;
 
 export const siteCollections = {
   marquee_items: { title: "Scrolling text", field: "label", label: "Text" },
@@ -35,7 +41,7 @@ export function orderLegacyNavigation<T extends LinkItem>(links: T[]) {
 
 export function siteFieldLimit(kind: ContentFieldKind = "text") {
   if (kind === "textarea" || kind === "terminal") return 10000;
-  if (kind === "core-skills") return 643;
+  if (kind === "skill-heading") return 643;
   if (kind === "link" || kind === "image" || kind === "video" || kind === "project") return 2048;
   if (kind === "email") return 254;
   return 320;

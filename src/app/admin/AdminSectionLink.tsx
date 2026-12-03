@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import AdminLinkStatus from "../AdminLinkStatus";
+import AdminLinkStatus from "./AdminLinkStatus";
 
-export default function ContentSectionLink({ href, active, children }: { href: string; active: boolean; children: string }) {
+export default function AdminSectionLink({ href, active, children }: { href: string; active: boolean; children: string }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 

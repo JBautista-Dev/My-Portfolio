@@ -3,16 +3,16 @@
 import Image from "next/image";
 import { useActionState, useState } from "react";
 import type { ContentField } from "@/lib/content-defaults";
-import { isSiteMedia, siteContentSections, siteFieldLimit, type SiteContentSection } from "@/lib/site-editor";
+import { editableContentSections, isSiteMedia, siteFieldLimit, type SiteContentSection } from "@/lib/site-editor";
 import ImageUpload from "../ImageUpload";
 import { inputClass, labelClass, primaryClass } from "../controls";
 import { saveSiteCopy } from "./actions";
 
-export default function SiteCopyEditor({ section, fields, values, projects }: {
+export default function SiteCopyEditor({ section, fields, values, projects = [] }: {
   section: SiteContentSection;
   fields: ContentField[];
   values: Record<string, string>;
-  projects: { id: number; title: string; href: string }[];
+  projects?: { id: number; title: string; href: string }[];
 }) {
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
@@ -24,17 +24,17 @@ export default function SiteCopyEditor({ section, fields, values, projects }: {
   const dirty = Object.keys(edits).some((key) => edits[key] !== values[key]);
 
   return (
-    <form action={submit} aria-label={`${siteContentSections[section]} content`} className="mt-6 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-7">
-      <h2 className="text-xl font-semibold">{siteContentSections[section]}</h2>
+    <form action={submit} aria-label={`${editableContentSections[section]} content`} className="mt-6 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-7">
+      <h2 className="text-xl font-semibold">{editableContentSections[section]}</h2>
       <fieldset disabled={uploading || saving} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
         <legend className="sr-only">Editable fields</legend>
         {fields.map(([key, , , label, kind]) => {
           const isTerminal = kind === "terminal";
-          const isCoreSkills = kind === "core-skills";
+          const isSkillHeading = kind === "skill-heading";
           const multiline = isTerminal || kind === "textarea";
           const help = isTerminal ? (
             <>Use the first line for the window title. Start each command with <code>$</code> followed by a space.</>
-          ) : isCoreSkills ? (
+          ) : isSkillHeading ? (
             <>Use <code>|</code> between the heading and note.</>
           ) : null;
           const value = edits[key] ?? values[key];
@@ -42,7 +42,7 @@ export default function SiteCopyEditor({ section, fields, values, projects }: {
           const edit = (value: string) => setEdits((current) => ({ ...current, [key]: value }));
           const field = { id: key, name, value, maxLength: siteFieldLimit(kind), className: inputClass, "aria-describedby": help ? `${key}-help` : undefined };
           return (
-            <div key={key} className={`grid content-start gap-2 ${multiline || isCoreSkills ? "sm:col-span-2" : ""}`}>
+            <div key={key} className={`grid content-start gap-2 ${multiline || isSkillHeading ? "sm:col-span-2" : ""}`}>
               <label htmlFor={key} className={labelClass}>{label}</label>
               {help && <p id={`${key}-help`} className="text-sm text-muted">{help}</p>}
               {multiline ? (

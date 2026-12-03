@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { requireBlogAdmin } from "@/lib/admin-auth";
 import { primaryClass } from "../controls";
+import ProjectNavigation from "./ProjectNavigation";
 
 type ProjectListItem = { id: number; title: string; published: boolean };
 
@@ -12,7 +13,7 @@ export default async function ProjectAdminPage() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Projects</h1>
+      <ProjectNavigation active="projects" />
       <section aria-labelledby="projects-title" className="mt-10 overflow-hidden rounded-2xl border border-border-soft bg-panel-a">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
           <h2 id="projects-title" className="text-xl font-semibold">Selected work</h2>

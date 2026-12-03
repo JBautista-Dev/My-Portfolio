@@ -1,6 +1,6 @@
 import type { Content, Project, Skill, LinkItem } from "./types";
 
-export type ContentFieldKind = "text" | "textarea" | "terminal" | "core-skills" | "link" | "image" | "email" | "video" | "project";
+export type ContentFieldKind = "text" | "textarea" | "terminal" | "skill-heading" | "link" | "image" | "email" | "video" | "project";
 export type ContentField = [key: string, value: string, section: string, label: string, kind?: ContentFieldKind];
 
 export const terminalContentKey = "hero.terminal_content";
@@ -34,30 +34,56 @@ export function getTerminalContent(saved: Content) {
 }
 
 export const coreSkillsLabelKey = "about.core_skills_label";
-export const legacyCoreSkillsKeys = ["about.core_heading", "about.core_note"] as const;
-const [coreHeadingKey, coreNoteKey] = legacyCoreSkillsKeys;
+export const workingSkillsLabelKey = "about.working_knowledge_label";
 
-export function getCoreSkillsCopy(saved: Content) {
-  const label = saved[coreSkillsLabelKey];
+const skillHeadings = {
+  [coreSkillsLabelKey]: {
+    headingKey: "about.core_heading",
+    noteKey: "about.core_note",
+    heading: "Core Stack",
+    note: "day-to-day, production work",
+  },
+  [workingSkillsLabelKey]: {
+    headingKey: "about.working_heading",
+    noteKey: "about.working_note",
+    heading: "Working Knowledge",
+    note: "built real projects with these — including this site",
+  },
+};
+type SkillHeadingKey = keyof typeof skillHeadings;
+
+export const legacySkillHeadingKeys = Object.values(skillHeadings).flatMap(({ headingKey, noteKey }) => [headingKey, noteKey]);
+
+function getSkillHeadingCopy(key: SkillHeadingKey, saved: Content) {
+  const { headingKey, noteKey, heading, note } = skillHeadings[key];
+  const label = saved[key];
   if (label === undefined) {
     return {
-      [coreHeadingKey]: saved[coreHeadingKey] ?? "Core Stack",
-      [coreNoteKey]: saved[coreNoteKey] ?? "day-to-day, production work",
+      [headingKey]: saved[headingKey] ?? heading,
+      [noteKey]: saved[noteKey] ?? note,
     };
   }
 
   const separator = label.indexOf("|");
   return {
-    [coreHeadingKey]: (separator === -1 ? label : label.slice(0, separator)).trim(),
-    [coreNoteKey]: separator === -1 ? "" : label.slice(separator + 1).trim(),
+    [headingKey]: (separator === -1 ? label : label.slice(0, separator)).trim(),
+    [noteKey]: separator === -1 ? "" : label.slice(separator + 1).trim(),
   };
 }
 
-export function getCoreSkillsLabel(saved: Content) {
-  const label = saved[coreSkillsLabelKey];
+export function getSkillHeadings(saved: Content) {
+  return {
+    ...getSkillHeadingCopy(coreSkillsLabelKey, saved),
+    ...getSkillHeadingCopy(workingSkillsLabelKey, saved),
+  };
+}
+
+export function getSkillHeadingLabel(key: SkillHeadingKey, saved: Content) {
+  const label = saved[key];
   if (label !== undefined) return label;
 
-  const { [coreHeadingKey]: heading, [coreNoteKey]: note } = getCoreSkillsCopy(saved);
+  const { headingKey, noteKey } = skillHeadings[key];
+  const { [headingKey]: heading, [noteKey]: note } = getSkillHeadingCopy(key, saved);
   return note ? `${heading} | ${note}`.trimStart() : heading;
 }
 
@@ -108,9 +134,8 @@ export const contentDefaults: ContentField[] = [
   ["about.page_intro", "", "about", "About page biography (optional)", "textarea"],
   ["about.page_image", "/assets/wall.jpg", "about", "About page image", "image"],
   ["about.page_image_alt", "About Joshua", "about", "About page image description"],
-  [coreSkillsLabelKey, getCoreSkillsLabel({}), "about", "Core skills heading and note", "core-skills"],
-  ["about.working_heading", "Working Knowledge", "about", "Working knowledge heading"],
-  ["about.working_note", "built real projects with these — including this site", "about", "Working knowledge note"],
+  [coreSkillsLabelKey, getSkillHeadingLabel(coreSkillsLabelKey, {}), "about", "Core skills heading and note", "skill-heading"],
+  [workingSkillsLabelKey, getSkillHeadingLabel(workingSkillsLabelKey, {}), "about", "Working knowledge heading and note", "skill-heading"],
 
   // ---------- Selected work ----------
   ["projects.heading", "Selected work", "work", "Projects section heading"],

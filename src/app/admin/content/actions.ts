@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { getBlogAdmin } from "@/lib/admin-auth";
 import { contentDefaults } from "@/lib/content-defaults";
-import { isSiteLink, isSiteMedia, siteCollections, siteContentSections, siteFieldLimit, type SiteCollection, type SiteCollectionRow, type SiteContentSection } from "@/lib/site-editor";
+import { editableContentSections, isSiteLink, isSiteMedia, siteCollections, siteFieldLimit, type SiteCollection, type SiteCollectionRow, type SiteContentSection } from "@/lib/site-editor";
 
 type ContentFormState = { saved?: boolean; error?: string };
 
@@ -15,7 +15,7 @@ function refreshPortfolio() {
 export async function saveSiteCopy(section: SiteContentSection, form: FormData): Promise<ContentFormState> {
   const admin = await getBlogAdmin();
   if (admin.state !== "admin") return { error: "Sign in as a portfolio admin to save content." };
-  if (!Object.hasOwn(siteContentSections, section)) return { error: "Choose a valid content section." };
+  if (!Object.hasOwn(editableContentSections, section)) return { error: "Choose a valid content section." };
 
   const changes = [];
   for (const [key, , group, label, kind] of contentDefaults) {

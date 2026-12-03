@@ -4,7 +4,7 @@ import { siteCollectionMarker } from "./site-editor";
 import type { Content, LinkItem, Project, SiteData } from "./types";
 import {
   contentDefaults,
-  getCoreSkillsCopy,
+  getSkillHeadings,
   getTerminalContent,
   marqueeDefaults,
   navLinkDefaults,
@@ -17,7 +17,7 @@ import {
 /** Repo content as a plain key -> value map. */
 const defaultContent: Content = {
   ...Object.fromEntries(contentDefaults.map(([key, value]) => [key, value])),
-  ...getCoreSkillsCopy({}),
+  ...getSkillHeadings({}),
 };
 
 const fallback: SiteData = {
@@ -96,7 +96,7 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
     ...defaultContent,
     ...savedContent,
     [terminalContentKey]: getTerminalContent(savedContent),
-    ...getCoreSkillsCopy(savedContent),
+    ...getSkillHeadings(savedContent),
   };
 
   const skillRows = skills.data ?? [];

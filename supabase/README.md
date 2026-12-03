@@ -154,15 +154,21 @@ media and admin setup migrations. It gives active admins access to list images
 in the existing bucket. Open **Media** in the admin menu to browse and upload
 images, or choose **Choose from media** in an editor to reuse a saved image.
 
+Run [`migrate-blog-banners.sql`](./migrate-blog-banners.sql) before deploying the
+banner editor. Set a **Post banner** and **Teaser** before publishing or
+scheduling. The post displays its banner at the top, and the blog list shows a
+thumbnail alongside the teaser.
+
 Open **Projects** from the admin menu to create or edit a project. The optional
 logo appears in the project tile. The thumbnail appears in the expanded project
 and acts as the tile image when a logo is empty. Select **Show on the portfolio**
 to publish the project. In the blog editor, use **Visual** to format the article,
 **Markdown** to edit its source, and **Preview** to see how it reads. **Add image**
-inserts an uploaded image. **Generate image** uses the OpenAI API key to preview
-one image and display its estimated cost. Select **Save and insert** to use it
-in the article or **Save to media** to keep it for later. Manual uploads accept
-JPEG, PNG, and WebP up to 4 MB each.
+inserts an uploaded image. With the OpenAI API key set, choose **Post banner** or
+**Article content** and generate up to three options at a time. The editor shows
+the estimated batch cost. **Save as banner** sets the post's banner, **Save and
+insert** adds an article image, and **Save to media** keeps the image for later.
+Manual uploads accept JPEG, PNG, and WebP up to 4 MB each.
 
 The bucket serves public portfolio assets. An uploaded image's direct URL is
 accessible even if the project or post is still a draft. Removing an image

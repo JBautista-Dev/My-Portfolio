@@ -53,5 +53,6 @@ export async function POST(request: Request) {
   }
 
   const result = await storePortfolioImage(admin.client, Buffer.from(await file.arrayBuffer()));
-  return result.error ? NextResponse.json({ error: result.error }, { status: result.status }) : NextResponse.json({ url: result.url });
+  if (result.error) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({ url: result.url, reused: result.reused });
 }

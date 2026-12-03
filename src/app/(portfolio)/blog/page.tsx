@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatPostDate } from "@/lib/blog-post";
@@ -24,10 +25,12 @@ export default async function BlogPage() {
         {posts?.length === 0 && <p className="py-8 text-muted">{content["blog.empty"]}</p>}
         {posts?.map((post) => (
           <article key={post.slug} className="border-b border-border-soft">
-            <Link href={`/blog/${post.slug}`} className="group grid gap-2 py-7 transition-colors focus-visible:outline-offset-[-2px] sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-6 sm:py-9">
-              <time dateTime={post.published_at} className="font-mono text-sm text-dim sm:pt-1.5">{formatPostDate(post.published_at)}</time>
+            <Link href={`/blog/${post.slug}`} className={`group grid items-start gap-4 py-7 focus-visible:outline-offset-[-2px] sm:gap-6 sm:py-9 ${post.banner_url ? "sm:grid-cols-[12rem_minmax(0,1fr)]" : ""}`}>
+              {post.banner_url && <Image unoptimized src={post.banner_url} alt="" width={384} height={216}
+                className="aspect-video w-full rounded-lg border border-border-soft object-cover" />}
               <div className="[overflow-wrap:anywhere]">
-                <h2 className="text-2xl font-bold tracking-tight transition-colors group-hover:text-accent-text sm:text-3xl">{post.title}</h2>
+                <time dateTime={post.published_at} className="font-mono text-sm text-dim">{formatPostDate(post.published_at)}</time>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight transition-colors group-hover:text-accent-text sm:text-3xl">{post.title}</h2>
                 <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{post.excerpt}</p>
               </div>
             </Link>

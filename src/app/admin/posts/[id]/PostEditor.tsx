@@ -5,17 +5,12 @@ import Link from "next/link";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
-import { blogImagePromptLimit, draftInputLimits, escapeMarkdownLabel, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogPost } from "@/lib/blog-post";
+import { blogImageAltLimit, draftInputLimits, escapeMarkdownLabel, formatBlogCost, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogImagePlacement, type BlogPost } from "@/lib/blog-post";
 import { generateDraft, savePost } from "../../actions";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import ImageUpload from "../../ImageUpload";
-import { uploadMedia } from "../../upload-media";
-import { generateArticleImage } from "../image-actions";
+import PostImageGenerator from "./PostImageGenerator";
 import RichArticleEditor from "./RichArticleEditor";
-
-const draftCostFormat = new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,
-});
 
 const suggestedTopics = [
   "How to learn a new skill in 30 days",
@@ -29,10 +24,6 @@ const suggestedTopics = [
 
 const editorViews = { visual: "Visual", markdown: "Markdown", preview: "Preview" } as const;
 
-function formatCost(costUsd: number) {
-  return `${costUsd > 0 && costUsd < 0.0001 ? "<$0.0001" : draftCostFormat.format(costUsd)} USD`;
-}
-
 export default function PostEditor({ id, post, aiEnabled }: { id: string; post: BlogPost | null; aiEnabled: boolean }) {
   const [writingMode, setWritingMode] = useState<"manual" | "ai">("manual");
   const [draftTopic, setDraftTopic] = useState("");
@@ -40,23 +31,21 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
   const [slug, setSlug] = useState(post?.slug ?? "");
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
   const [body, setBody] = useState(post?.body ?? "");
+  const [bannerUrl, setBannerUrl] = useState(post?.banner_url ?? "");
+  const [bannerAlt, setBannerAlt] = useState(post?.banner_alt ?? "");
   const [schedule, setSchedule] = useState(toScheduleInput(post?.scheduled_at ?? null));
   const [editorView, setEditorView] = useState<keyof typeof editorViews>("visual");
   const [imageAlt, setImageAlt] = useState("");
-  const [imagePrompt, setImagePrompt] = useState("");
-  const [generatedImage, setGeneratedImage] = useState<{ preview: string; description: string; costUsd?: number | null } | null>(null);
-  const [imageMessage, setImageMessage] = useState<{ text: string; error?: boolean; costUsd?: number | null } | null>(null);
+  const [imageMessage, setImageMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [generatingImage, startImageGeneration] = useTransition();
-  const [savingImage, startImageSave] = useTransition();
+  const [workingImage, setWorkingImage] = useState(false);
   const [draftMessage, setDraftMessage] = useState<{ text: string; error?: boolean; costUsd?: number | null } | null>(null);
   const [generating, startGeneration] = useTransition();
   const [saveState, submitPost, saving] = useActionState(savePost.bind(null, id, post?.updated_at ?? null), {});
   const titleInput = useRef<HTMLInputElement>(null);
-  const busy = saving || generating || uploading || generatingImage || savingImage;
+  const busy = saving || generating || uploading || workingImage;
   const preview = editorView === "preview";
   const bodyTooLong = body.length > postLimits.body;
-  const imageSubject = imagePrompt.trim() || title.trim();
   const isPublished = post?.status === "published";
   const saveLabel = post?.status === "draft" || !post ? "Save draft" : "Save changes";
 
@@ -64,49 +53,25 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
     if (writingMode === "manual" && !generating && draftMessage && !draftMessage.error) titleInput.current?.focus();
   }, [writingMode, generating, draftMessage]);
 
-  function addArticleImage(url: string, alt = imageAlt, costUsd?: number | null) {
+  function addArticleImage(url: string, alt = imageAlt) {
     const article = `${body.trimEnd()}\n\n![${escapeMarkdownLabel(alt)}](<${url}>)`.trimStart();
     if (article.length > postLimits.body) {
-      setImageMessage({ text: "The article is too long to add an image. Shorten it and try again.", error: true, costUsd });
+      setImageMessage({ text: "The image is saved in Media. Shorten the article before inserting it.", error: true });
       return;
     }
     setBody(article);
     setImageAlt("");
-    setImageMessage({ text: "Image added at the end of the article.", costUsd });
+    setImageMessage({ text: "Image added at the end of the article." });
   }
 
-  function generateImage() {
-    if (!imageSubject || busy) return;
-    setImageMessage(null);
-    startImageGeneration(async () => {
-      try {
-        const result = await generateArticleImage(imageSubject);
-        if (!result.preview) {
-          setImageMessage({ text: result.error ?? "The image request failed. Try again.", error: true, costUsd: result.costUsd });
-          return;
-        }
-        setGeneratedImage({ preview: result.preview, description: imageSubject.slice(0, 200), costUsd: result.costUsd });
-      } catch {
-        setImageMessage({ text: "The image request failed. Try again.", error: true });
-      }
-    });
-  }
-
-  function saveGeneratedImage(insert: boolean) {
-    if (!generatedImage || busy) return;
-    setImageMessage(null);
-    startImageSave(async () => {
-      try {
-        const response = await fetch(generatedImage.preview);
-        const file = new File([await response.blob()], "generated.webp", { type: "image/webp" });
-        const url = await uploadMedia(file);
-        setGeneratedImage(null);
-        if (insert) addArticleImage(url, imageAlt.trim() || generatedImage.description, generatedImage.costUsd);
-        else setImageMessage({ text: "Image saved to the media library.", costUsd: generatedImage.costUsd });
-      } catch (error) {
-        setImageMessage({ text: error instanceof Error ? error.message : "The image could not be saved. Try again.", error: true });
-      }
-    });
+  function useGeneratedImage(url: string, placement: BlogImagePlacement, description: string) {
+    if (placement === "banner") {
+      setBannerUrl(url);
+      setBannerAlt(bannerAlt.trim() || description);
+      setImageMessage({ text: "Post banner selected." });
+    } else {
+      addArticleImage(url, imageAlt.trim() || description);
+    }
   }
 
   function draftFromNotes(form: FormData) {
@@ -148,7 +113,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
         <dl className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <dt className="text-muted">Estimated generation cost</dt>
           <dd className="font-semibold tabular-nums text-text">
-            {formatCost(draftMessage.costUsd)}
+            {formatBlogCost(draftMessage.costUsd)}
           </dd>
         </dl>
       )}
@@ -193,9 +158,29 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               {!post && <span className="font-normal text-muted">Leave blank to use the title.</span>}
             </label>
             <label className={labelClass}>
-              Excerpt
+              Teaser
               <textarea name="excerpt" value={excerpt} onChange={(event) => setExcerpt(event.target.value)} rows={3} maxLength={postLimits.excerpt} className={inputClass} />
+              <span className="font-normal text-muted">Shown with the thumbnail in the blog list.</span>
             </label>
+            <section aria-labelledby="post-banner-heading" className="grid gap-3 rounded-xl border border-border-soft p-3 sm:p-4">
+              <h3 id="post-banner-heading" className="font-semibold">Post banner</h3>
+              <input type="hidden" name="bannerUrl" value={bannerUrl} />
+              {bannerUrl ? (
+                <Image unoptimized src={bannerUrl} alt={bannerAlt} width={1536} height={864}
+                  className="aspect-video w-full rounded-lg border border-border-soft object-cover" />
+              ) : <p className="text-sm text-muted">Add a banner before publishing or scheduling.</p>}
+              <label className={labelClass}>
+                Banner description (alt text)
+                <input name="bannerAlt" value={bannerAlt} onChange={(event) => setBannerAlt(event.target.value)} maxLength={blogImageAltLimit} className={inputClass} />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <ImageUpload label={bannerUrl ? "Replace banner" : "Upload banner"} onUpload={setBannerUrl} onPendingChange={setUploading} />
+                {bannerUrl && <button type="button" className={buttonClass} onClick={() => {
+                  setBannerUrl("");
+                  setBannerAlt("");
+                }}>Remove banner</button>}
+              </div>
+            </section>
             <div hidden={editorView !== "visual"}>
               <p className={`${labelClass} mb-1.5`}>Article</p>
               <RichArticleEditor markdown={body} onChange={setBody} disabled={busy} />
@@ -209,46 +194,16 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               <div className="flex flex-wrap items-end gap-3">
                 <label className={`${labelClass} min-w-48 grow`}>
                   Image description (alt text)
-                  <input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} maxLength={200} className={inputClass} />
+                  <input value={imageAlt} onChange={(event) => setImageAlt(event.target.value)} maxLength={blogImageAltLimit} className={inputClass} />
                 </label>
                 <ImageUpload label="Add image" onUpload={addArticleImage} onPendingChange={setUploading} />
               </div>
               {aiEnabled && (
-                <div className="grid gap-2">
-                  <label className={labelClass}>
-                    AI image prompt
-                    <textarea value={imagePrompt} onChange={(event) => setImagePrompt(event.target.value)} rows={2} maxLength={blogImagePromptLimit}
-                      placeholder="Describe an image or infographic, or leave blank to use the post title" className={inputClass} />
-                  </label>
-                  <button type="button" disabled={!imageSubject} onClick={generateImage} className={`${buttonClass} justify-self-start`}>
-                    <SparklesIcon aria-hidden="true" className="size-4" /> {generatingImage ? "Generating image…" : "Generate image"}
-                  </button>
-                </div>
-              )}
-              {generatedImage && (
-                <section aria-label="Generated image preview" className="grid justify-items-start gap-3 rounded-lg border border-border-soft p-3">
-                  <Image unoptimized src={generatedImage.preview} alt={imageAlt.trim() || generatedImage.description}
-                    width={1536} height={1024} className="h-auto w-full max-w-md rounded-md" />
-                  {generatedImage.costUsd === null && <p className="text-sm text-muted">Estimated image cost unavailable.</p>}
-                  {typeof generatedImage.costUsd === "number" && <p className="text-sm text-muted">Estimated image cost <span className="font-semibold tabular-nums text-text">{formatCost(generatedImage.costUsd)}</span></p>}
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" className={primaryClass} disabled={bodyTooLong} onClick={() => saveGeneratedImage(true)}>
-                      {savingImage ? "Saving…" : "Save and insert"}
-                    </button>
-                    <button type="button" className={buttonClass} onClick={() => saveGeneratedImage(false)}>Save to media</button>
-                    <button type="button" className={buttonClass} onClick={() => {
-                      setGeneratedImage(null);
-                      setImageMessage(null);
-                    }}>Discard</button>
-                  </div>
-                </section>
+                <PostImageGenerator title={title} disabled={busy} articleTooLong={bodyTooLong}
+                  onPendingChange={setWorkingImage} onUse={useGeneratedImage} />
               )}
               {imageMessage && (
-                <div role={imageMessage.error ? "alert" : "status"} className="space-y-1 text-sm text-muted">
-                  <p>{imageMessage.text}</p>
-                  {imageMessage.costUsd === null && <p>Estimated image cost unavailable.</p>}
-                  {typeof imageMessage.costUsd === "number" && <p>Estimated image cost <span className="font-semibold tabular-nums text-text">{formatCost(imageMessage.costUsd)}</span></p>}
-                </div>
+                <p role={imageMessage.error ? "alert" : "status"} className="text-sm text-muted">{imageMessage.text}</p>
               )}
             </div>
           </div>
@@ -256,6 +211,8 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
             <article className="min-h-64 p-5 [overflow-wrap:anywhere] sm:p-6">
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title || "Untitled post"}</h2>
               {excerpt && <p className="mt-3 text-lg text-muted">{excerpt}</p>}
+            {bannerUrl && <Image unoptimized src={bannerUrl} alt={bannerAlt} width={1536} height={864}
+              className="mt-5 aspect-video w-full rounded-xl border border-border-soft object-cover" />}
               {body ? <div className="mt-6"><BlogMarkdown body={body} /></div> : <p className="mt-6 text-muted">Write an article to preview it here.</p>}
             </article>
           )}

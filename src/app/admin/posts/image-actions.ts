@@ -1,7 +1,7 @@
 "use server";
 
 import { getBlogAdmin } from "@/lib/admin-auth";
-import { blogImagePromptLimit } from "@/lib/blog-post";
+import { blogImageCountLimit, blogImagePromptLimit, blogImageSizes, type BlogImagePlacement } from "@/lib/blog-post";
 
 // Leave room in the function response for the action envelope around the base64 image.
 const maxPreviewLength = 4 * 1024 * 1024;
@@ -11,12 +11,14 @@ type ImageResponse = {
   usage?: { input_tokens: number; output_tokens: number; output_tokens_details?: { image_tokens: number } };
 };
 
-export async function generateArticleImage(description: string) {
+export async function generateArticleImages(description: string, placement: BlogImagePlacement, count: number) {
   const admin = await getBlogAdmin();
   if (admin.state !== "admin") return { error: "Sign in as a blog admin to generate an image." };
   if (typeof description !== "string" || !description.trim() || description.length > blogImagePromptLimit) {
     return { error: "Enter an image prompt up to 1,000 characters." };
   }
+  if (!Object.hasOwn(blogImageSizes, placement)) return { error: "Choose where the images will go." };
+  if (!Number.isInteger(count) || count < 1 || count > blogImageCountLimit) return { error: `Choose between 1 and ${blogImageCountLimit} images.` };
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return { error: "Set OPENAI_API_KEY on the server to generate images." };
 
@@ -29,9 +31,11 @@ export async function generateArticleImage(description: string) {
       cache: "no-store",
       body: JSON.stringify({
         model: "gpt-image-2.6-flare",
-        prompt: `Create one visual for a blog article. Follow this brief:\n${description.trim()}`,
-        n: 1,
-        size: "1536x1024",
+        prompt: placement === "banner"
+          ? `Create a wide header image for a blog post. Keep the main subject in view for a thumbnail crop. Follow this brief:\n${description.trim()}`
+          : `Create a visual to place inside a blog article. Follow this brief:\n${description.trim()}`,
+        n: count,
+        size: blogImageSizes[placement],
         quality: "medium",
         output_format: "webp",
         output_compression: 85,
@@ -49,11 +53,16 @@ export async function generateArticleImage(description: string) {
     costUsd = typeof input === "number" && typeof output === "number"
       && Number.isSafeInteger(input) && input >= 0 && Number.isSafeInteger(output) && output >= 0
       ? (input * 5 + output * 30) / 1_000_000 : null;
-    const encoded = result.data?.[0]?.b64_json;
-    if (!encoded) return { error: "OpenAI did not return an image. Try a different prompt.", costUsd };
-    if (encoded.length > maxPreviewLength) return { error: "The generated image is too large to preview. Try a simpler image prompt.", costUsd };
+    const previews: string[] = [];
+    let previewLength = 0;
+    for (const { b64_json: encoded } of result.data?.slice(0, count) ?? []) {
+      if (!encoded || previewLength + encoded.length > maxPreviewLength) continue;
+      previews.push(`data:image/webp;base64,${encoded}`);
+      previewLength += encoded.length;
+    }
+    if (!previews.length) return { error: "OpenAI did not return images that could be previewed. Try a simpler image prompt.", costUsd };
 
-    return { preview: `data:image/webp;base64,${encoded}`, costUsd };
+    return { previews, costUsd };
   } catch (error) {
     console.error("OpenAI blog image request could not be completed:", error instanceof Error ? error.name : "Unknown error");
     return { error: "The image request could not be completed. Try again.", costUsd };

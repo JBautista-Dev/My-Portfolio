@@ -1,6 +1,18 @@
 export const postLimits = { title: 140, slug: 100, excerpt: 320, body: 30000 };
 export const draftInputLimits = { topic: 200, notes: 6000, sources: 5, sourceUrl: 2048 };
 export const blogImagePromptLimit = 1000;
+export const blogImageCountLimit = 3;
+export const blogImageAltLimit = 200;
+export const blogImageSizes = { banner: "1536x864", content: "1536x1024" } as const;
+export type BlogImagePlacement = keyof typeof blogImageSizes;
+
+const blogCostFormat = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,
+});
+
+export function formatBlogCost(costUsd: number) {
+  return `${costUsd > 0 && costUsd < 0.0001 ? "<$0.0001" : blogCostFormat.format(costUsd)} USD`;
+}
 export const blogTimeZone = "Asia/Manila";
 export const blogVisibilityKeys = {
   menu: "header.blog_menu_enabled",
@@ -22,6 +34,8 @@ export type BlogPost = {
   slug: string;
   excerpt: string;
   body: string;
+  banner_url: string | null;
+  banner_alt: string;
   status: PostStatus;
   published_at: string | null;
   scheduled_at: string | null;

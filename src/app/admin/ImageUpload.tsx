@@ -15,21 +15,24 @@ export default function ImageUpload({ label, onUpload, onPendingChange, allowLib
 }) {
   const inputId = useId();
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState("");
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
 
   async function upload(file: File) {
-    setError("");
+    setMessage(undefined);
     if (file.size > maxPortfolioImageBytes) {
-      setError("Choose an image up to 4 MB.");
+      setMessage({ text: "Choose an image up to 4 MB.", error: true });
       return;
     }
 
     setUploading(true);
     onPendingChange?.(true);
     try {
-      onUpload(await uploadMedia(file));
+      const { url, reused } = await uploadMedia(file);
+      onUpload(url);
+      if (reused) setMessage({ text: "Reused the saved image from the media library." });
+      else if (!allowLibrary) setMessage({ text: "Image saved to the media library." });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The image could not be uploaded. Try again.");
+      setMessage({ text: failure instanceof Error ? failure.message : "The image could not be uploaded. Try again.", error: true });
     } finally {
       setUploading(false);
       onPendingChange?.(false);
@@ -49,11 +52,11 @@ export default function ImageUpload({ label, onUpload, onPendingChange, allowLib
         <PhotoIcon aria-hidden="true" className="size-4" /> {uploading ? "Uploading…" : label}
       </label>
       {allowLibrary && <MediaPicker disabled={uploading} onChoose={(url) => {
-        setError("");
+        setMessage(undefined);
         onUpload(url);
       }} />}
       {uploading && <span className="sr-only" role="status">Uploading image</span>}
-      {error && <p role="alert" className="w-full text-sm text-text">{error}</p>}
+      {message && <p role={message.error ? "alert" : "status"} className={`w-full text-sm ${message.error ? "text-text" : "text-accent-text"}`}>{message.text}</p>}
     </div>
   );
 }

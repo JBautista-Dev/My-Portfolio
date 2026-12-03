@@ -25,7 +25,7 @@ export default async function AdminPostPage({ params, searchParams }: {
 
   let post: BlogPost | null = null;
   if (!isNew) {
-    const result = await client.from("blog_posts").select("id, slug, title, excerpt, body, status, scheduled_at, published_at, updated_at")
+    const result = await client.from("blog_posts").select("id, slug, title, excerpt, body, banner_url, banner_alt, status, scheduled_at, published_at, updated_at")
       .eq("id", id).maybeSingle<BlogPost>();
     if (result.error) {
       return (

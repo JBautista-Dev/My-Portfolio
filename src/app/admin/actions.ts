@@ -5,12 +5,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createBlogSession, endAdminSession, getBlogAdmin, googleAdminEnabled, renewAdminIdleSession, verifyAdminSignIn } from "@/lib/admin-auth";
 import { requestBlogDraft } from "@/lib/blog-openai";
-import { blogVisibilityKeys, draftInputLimits, isPostId, isPostSlug, postLimits, readScheduleInput, toPostSlug, type BlogPost, type BlogVisibilitySetting } from "@/lib/blog-post";
+import { blogImageAltLimit, blogVisibilityKeys, draftInputLimits, isPostId, isPostSlug, postLimits, readScheduleInput, toPostSlug, type BlogPost, type BlogVisibilitySetting } from "@/lib/blog-post";
 import { parseResearchSites } from "@/lib/blog-research";
+import { isPortfolioMediaUrl } from "@/lib/portfolio-media";
 
 type FormState = { error?: string };
 type BlogVisibilityState = FormState & { visible: boolean };
-type Publication = Pick<BlogPost, "status" | "published_at" | "scheduled_at">;
+type Publication = Pick<BlogPost, "status" | "published_at" | "scheduled_at" | "banner_url">;
 
 function field(form: FormData, name: string) {
   const value = form.get(name);
@@ -135,16 +136,20 @@ export async function savePost(id: string, version: string | null, _state: FormS
   const title = field(form, "title").trim();
   const excerpt = field(form, "excerpt").trim();
   const body = field(form, "body").trim();
+  const bannerUrl = field(form, "bannerUrl").trim() || null;
+  const bannerAlt = bannerUrl ? field(form, "bannerAlt").trim() : "";
   const slug = field(form, "slug").trim() || toPostSlug(title) || `post-${id.slice(0, 8)}`;
 
   if (!title || title.length > postLimits.title) return { error: `Enter a title up to ${postLimits.title} characters.` };
   if (!isPostSlug(slug)) return { error: "Use lowercase letters, numbers, and single hyphens for the URL slug." };
   if (excerpt.length > postLimits.excerpt || body.length > postLimits.body) return { error: "Shorten the excerpt or article to fit the editor limits." };
+  if (bannerUrl && !isPortfolioMediaUrl(bannerUrl)) return { error: "Upload a banner or choose one from the media library." };
+  if (bannerAlt.length > blogImageAltLimit) return { error: "Shorten the banner description to 200 characters." };
 
   const { client } = admin;
   let current: Publication | null = null;
   if (version) {
-    const result = await client.from("blog_posts").select("status, published_at, scheduled_at")
+    const result = await client.from("blog_posts").select("status, published_at, scheduled_at, banner_url")
       .eq("id", id).eq("updated_at", version).maybeSingle<Publication>();
     if (result.error) return { error: "The saved post could not be loaded. Try again." };
     if (!result.data) return { error: "This post changed while you were editing it. Reload it before saving again." };
@@ -172,9 +177,13 @@ export async function savePost(id: string, version: string | null, _state: FormS
     publishedAt = null;
     scheduledAt = null;
   }
-  if (status !== "draft" && (!excerpt || !body)) return { error: "Add an excerpt and article before publishing or scheduling." };
+  if (status !== "draft" && (!excerpt || !body)) return { error: "Add a teaser and article before publishing or scheduling." };
+  // Older published and scheduled posts can still be edited without a banner.
+  if (!bannerUrl && (intent === "publish" || intent === "schedule" || (status !== "draft" && current?.banner_url))) {
+    return { error: "Add a post banner before publishing or scheduling." };
+  }
 
-  const changes = { title, slug, excerpt, body, status, scheduled_at: scheduledAt, published_at: publishedAt };
+  const changes = { title, slug, excerpt, body, banner_url: bannerUrl, banner_alt: bannerAlt, status, scheduled_at: scheduledAt, published_at: publishedAt };
   const query = version
     ? client.from("blog_posts").update(changes).eq("id", id).eq("updated_at", version)
     : client.from("blog_posts").insert({ id, ...changes });

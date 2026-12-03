@@ -159,7 +159,8 @@ The bucket serves public portfolio assets. An uploaded image's direct URL is
 accessible even if the project or post is still a draft. Removing an image
 from an entry leaves the file in Storage so other entries can still use it.
 
-For a researched draft, enter a topic, reference websites, or both. Enter up
-to five public URLs, one per line. OpenAI searches the selected websites and
-adds clickable citations beside the relevant sections. Site-restricted drafts
-require an OpenAI model that supports both web search and Structured Outputs.
+Enter a topic to generate a draft. You can add notes to guide the draft and up
+to five public reference URLs, one per line, to enable research. OpenAI searches
+the selected websites and adds clickable citations beside relevant sections.
+Site-restricted drafts require an OpenAI model that supports both web search
+and Structured Outputs.

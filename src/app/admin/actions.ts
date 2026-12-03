@@ -113,14 +113,15 @@ export async function generateDraft(topic: string, notes: string, sources: strin
   const admin = await getBlogAdmin();
   if (admin.state !== "admin") return { error: "Sign in as a blog admin to generate a draft." };
 
-  if (typeof topic !== "string" || typeof notes !== "string" || typeof sources !== "string") return { error: "Enter a topic or website links." };
+  if (typeof topic !== "string" || typeof notes !== "string" || typeof sources !== "string") return { error: "Enter a topic and use text for any notes or website links." };
+  const trimmedTopic = topic.trim();
+  if (!trimmedTopic) return { error: "Enter a topic for the draft." };
   if (topic.length > draftInputLimits.topic || notes.length > draftInputLimits.notes) return { error: "Shorten the topic or notes and try again." };
   if (sources.length > draftInputLimits.sources * (draftInputLimits.sourceUrl + 2)) return { error: "Shorten the website links and try again." };
   const research = parseResearchSites(sources);
   if (!research.sites) return { error: research.error };
-  if (!topic.trim() && !research.sites.length) return { error: "Enter a topic or at least one website link." };
 
-  return requestBlogDraft(topic.trim(), notes.trim(), research.sites);
+  return requestBlogDraft(trimmedTopic, notes.trim(), research.sites);
 }
 
 export async function savePost(id: string, version: string | null, _state: FormState, form: FormData): Promise<FormState> {

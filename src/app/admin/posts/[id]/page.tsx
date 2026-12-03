@@ -42,10 +42,7 @@ export default async function AdminPostPage({ params, searchParams }: {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4 text-sm font-medium text-accent-text">
-        <Link href="/admin" className="hover:underline">All posts</Link>
-        {aiEnabled && <a href="#ai-draft" className="hover:underline lg:hidden">AI draft</a>}
-      </div>
+      <Link href="/admin" className="text-sm font-medium text-accent-text hover:underline">All posts</Link>
       <div className="mt-4 mb-7 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{isNew ? "New post" : "Edit post"}</h1>
         {post && <span className="rounded-full border border-border-soft px-3 py-1 text-sm text-muted">{postStatusLabels[post.status]}</span>}

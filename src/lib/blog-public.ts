@@ -3,13 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import { cache } from "react";
 import { blogVisibilityKeys, type BlogPost } from "./blog-post";
-import { getSiteData } from "./content";
 import { supabaseAnonKey, supabaseUrl } from "./supabase-config";
 
 type PostSummary = Pick<BlogPost, "slug" | "title" | "excerpt" | "banner_url"> & { published_at: string };
 type PublicPost = PostSummary & Pick<BlogPost, "body" | "banner_alt">;
 
-// Read current publication state on each request, including changes made by Cron.
+// Use current visibility and publication settings, including changes made by Cron.
 const blog = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: false },
@@ -18,8 +17,14 @@ const blog = supabaseUrl && supabaseAnonKey
   : null;
 
 export const blogRedirectsHome = cache(async () => {
-  const { content } = await getSiteData();
-  return content[blogVisibilityKeys.menu] !== "true" && content[blogVisibilityKeys.redirect] === "true";
+  // A redirect exits before posts load, so opt out of prerendering here as well.
+  await connection();
+  const result = await blog?.from("site_content").select("key, value").in("key", Object.values(blogVisibilityKeys));
+  if (result?.error) console.error("Could not read blog visibility:", result.error.code);
+  if (!result?.data) return false;
+
+  const visibility = new Map(result.data.map(({ key, value }) => [key, value]));
+  return visibility.get(blogVisibilityKeys.menu) === "false" && visibility.get(blogVisibilityKeys.redirect) === "true";
 });
 
 export async function listPublishedPosts() {

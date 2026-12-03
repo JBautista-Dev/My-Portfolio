@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SparklesIcon } from "@heroicons/react/24/outline";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
-import { blogImageAltLimit, draftInputLimits, escapeMarkdownLabel, formatBlogCost, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogImagePlacement, type BlogPost } from "@/lib/blog-post";
+import { blogImageAltLimit, draftInputLimits, formatBlogCost, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogDraftReview, type BlogImagePlacement, type BlogPost } from "@/lib/blog-post";
 import { generateDraft, savePost } from "../../actions";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import ImageUpload from "../../ImageUpload";
+import { getArticleBlocks, insertArticleImage } from "./article-image-placement";
 import PostImageGenerator from "./PostImageGenerator";
 import RichArticleEditor from "./RichArticleEditor";
 
@@ -23,6 +24,7 @@ const suggestedTopics = [
 ];
 
 const editorViews = { visual: "Visual", markdown: "Markdown", preview: "Preview" } as const;
+const aiDisclosure = "AI assisted with drafting this article.";
 
 export default function PostEditor({ id, post, aiEnabled }: { id: string; post: BlogPost | null; aiEnabled: boolean }) {
   const [writingMode, setWritingMode] = useState<"manual" | "ai">("manual");
@@ -36,32 +38,48 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
   const [schedule, setSchedule] = useState(toScheduleInput(post?.scheduled_at ?? null));
   const [editorView, setEditorView] = useState<keyof typeof editorViews>("visual");
   const [imageAlt, setImageAlt] = useState("");
+  const [imageLocation, setImageLocation] = useState("auto");
   const [imageMessage, setImageMessage] = useState<{ text: string; error?: boolean } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [workingImage, setWorkingImage] = useState(false);
   const [draftMessage, setDraftMessage] = useState<{ text: string; error?: boolean; costUsd?: number | null } | null>(null);
+  const [draftReview, setDraftReview] = useState<BlogDraftReview | null>(null);
   const [generating, startGeneration] = useTransition();
   const [saveState, submitPost, saving] = useActionState(savePost.bind(null, id, post?.updated_at ?? null), {});
   const titleInput = useRef<HTMLInputElement>(null);
+  const imageTools = useRef<HTMLDivElement>(null);
   const busy = saving || generating || uploading || workingImage;
   const preview = editorView === "preview";
   const bodyTooLong = body.length > postLimits.body;
   const isPublished = post?.status === "published";
   const saveLabel = post?.status === "draft" || !post ? "Save draft" : "Save changes";
+  const articleBlocks = useMemo(() => getArticleBlocks(body), [body]);
+  const disclosureAdded = body.includes(aiDisclosure);
+  const articleWithDisclosure = `${body.trimEnd()}\n\n*${aiDisclosure}*`;
 
   useEffect(() => {
     if (writingMode === "manual" && !generating && draftMessage && !draftMessage.error) titleInput.current?.focus();
   }, [writingMode, generating, draftMessage]);
 
+  function updateBody(markdown: string) {
+    setBody(markdown);
+    setImageLocation("auto");
+  }
+
+  function openImageTools() {
+    imageTools.current?.scrollIntoView({ block: "start" });
+    imageTools.current?.querySelector<HTMLElement>("select, input")?.focus({ preventScroll: true });
+  }
+
   function addArticleImage(url: string, alt = imageAlt) {
-    const article = `${body.trimEnd()}\n\n![${escapeMarkdownLabel(alt)}](<${url}>)`.trimStart();
+    const article = insertArticleImage(articleBlocks, imageLocation, url, alt);
     if (article.length > postLimits.body) {
       setImageMessage({ text: "The image is saved in Media. Shorten the article before inserting it.", error: true });
       return;
     }
-    setBody(article);
+    updateBody(article);
     setImageAlt("");
-    setImageMessage({ text: "Image added at the end of the article." });
+    setImageMessage({ text: "Image added to the article." });
   }
 
   function useGeneratedImage(url: string, placement: BlogImagePlacement, description: string) {
@@ -91,7 +109,8 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
 
         setTitle(result.draft.title);
         setExcerpt(result.draft.excerpt);
-        setBody(result.draft.body);
+        updateBody(result.draft.body);
+        setDraftReview(result.review);
         setEditorView("visual");
         setImageMessage(null);
         setWritingMode("manual");
@@ -182,15 +201,29 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               </div>
             </section>
             <div hidden={editorView !== "visual"}>
-              <p className={`${labelClass} mb-1.5`}>Article</p>
-              <RichArticleEditor markdown={body} onChange={setBody} disabled={busy} />
+              <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p className={labelClass}>Article</p>
+                {articleBlocks.blocks.some((block) => block.hasImage) && <p className="text-xs text-muted">Select an image to move it or edit its alt text.</p>}
+              </div>
+              <RichArticleEditor markdown={body} onChange={updateBody} onImageTools={openImageTools} disabled={busy} />
             </div>
             <label hidden={editorView !== "markdown"} className={editorView === "markdown" ? labelClass : undefined}>
               Article (Markdown)
-              <textarea name="body" value={body} onChange={(event) => setBody(event.target.value)} rows={16} maxLength={postLimits.body} className={`${inputClass} font-mono text-sm leading-relaxed`} />
+              <textarea name="body" value={body} onChange={(event) => updateBody(event.target.value)} rows={16} maxLength={postLimits.body} className={`${inputClass} font-mono text-sm leading-relaxed`} />
             </label>
             {bodyTooLong && <p role="alert" className="text-sm text-text">Shorten the article to {postLimits.body.toLocaleString("en-US")} characters before saving.</p>}
-            <div className="grid gap-4 border-t border-border pt-5">
+            <div ref={imageTools} className="grid scroll-mt-4 gap-4 border-t border-border pt-5">
+              {articleBlocks.blocks.length > 0 && (
+                <label className={`${labelClass} min-w-0`}>
+                  Article image location
+                  <select value={imageLocation} onChange={(event) => setImageLocation(event.target.value)} className={inputClass}>
+                    <option value="auto">Automatically place between paragraphs</option>
+                    <option value="start">Beginning of article</option>
+                    {articleBlocks.blocks.map(({ end, label }) => <option key={end} value={end}>After {label}</option>)}
+                  </select>
+                  <span className="font-normal text-muted">Applies to uploaded and generated article images.</span>
+                </label>
+              )}
               <div className="flex flex-wrap items-end gap-3">
                 <label className={`${labelClass} min-w-48 grow`}>
                   Image description (alt text)
@@ -223,6 +256,39 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
           <h2 className="text-lg font-semibold">Publishing</h2>
           {post?.scheduled_at && <p className="mt-2 text-sm text-muted">Scheduled for {formatPostDateTime(post.scheduled_at)} PHT.</p>}
           {isPublished && <Link href={`/blog/${post.slug}`} className="mt-2 inline-block text-sm font-medium text-accent-text hover:underline">View published post</Link>}
+          {body.trim() && (
+            <details open={draftReview ? true : undefined} className="mt-4 rounded-lg border border-border-soft px-3 py-2.5 text-sm">
+              <summary className="cursor-pointer font-medium">Editorial review</summary>
+              <ul className="mt-2 list-disc space-y-1.5 ps-4 text-muted">
+                <li>Verify factual claims and citations against reliable sources.</li>
+                <li>Add useful analysis or relevant firsthand experience and represent the author’s role accurately.</li>
+                <li>Check that the title, teaser, and image descriptions accurately reflect the content.</li>
+              </ul>
+              {draftReview && (
+                <div className="mt-3 space-y-2 border-t border-border-soft pt-3 text-muted">
+                  {!draftReview.usedReferences && <p>No reference websites were used for this draft.</p>}
+                  {draftReview.linksNeedReview && <p>Check links added by the model and claims with unmatched citations.</p>}
+                  {draftReview.notes.length > 0 && (
+                    <>
+                      <p className="font-medium text-text">Checks suggested for this draft</p>
+                      <ul className="list-disc space-y-1 ps-4">
+                        {draftReview.notes.map((note) => <li key={note}>{note}</li>)}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+              <div className="mt-3 space-y-2 text-muted">
+                {disclosureAdded ? <p role="status" className="text-accent-text">AI disclosure is in the article.</p> : (
+                  <>
+                    <p>If AI helped write this article, disclose it when that context is useful to readers.</p>
+                    <button type="button" className={buttonClass} disabled={articleWithDisclosure.length > postLimits.body}
+                      onClick={() => updateBody(articleWithDisclosure)}>Add AI disclosure</button>
+                  </>
+                )}
+              </div>
+            </details>
+          )}
           <div className="mt-4 grid gap-2.5">
             <button name="intent" value="save" disabled={!title.trim() || bodyTooLong} className={isPublished ? primaryClass : buttonClass}>{saving ? "Saving…" : saveLabel}</button>
             {!isPublished && (
@@ -274,11 +340,11 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               <label className={labelClass}>
                 Reference websites (optional)
                 <textarea name="sources" rows={3} maxLength={draftInputLimits.sources * (draftInputLimits.sourceUrl + 2)} placeholder="https://example.com/article" className={inputClass} />
-                <span className="font-normal text-muted">Up to {draftInputLimits.sources} public links, one per line.</span>
+                <span className="font-normal text-muted">Add up to {draftInputLimits.sources} reliable public sources, one link per line.</span>
               </label>
               <label className={labelClass}>
                 Notes (optional)
-                <textarea name="notes" rows={4} maxLength={draftInputLimits.notes} placeholder="Details, examples, or lessons to include" className={inputClass} />
+                <textarea name="notes" rows={4} maxLength={draftInputLimits.notes} placeholder="Who it’s for, what you tried, or original examples and lessons" className={inputClass} />
               </label>
               {(title || excerpt || body) && <p className="text-sm text-muted">Generating replaces the title, excerpt, and article in the editor.</p>}
               <button type="submit" className={`${primaryClass} justify-self-start`}>{generating ? "Generating…" : "Generate draft"}</button>

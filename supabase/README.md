@@ -117,6 +117,15 @@ switches on `/admin` start off. **Show Blog in menu** adds the public link.
 Turn on **Redirect hidden blog to home** to send visitors from `/blog` and post
 URLs to `/` while the menu link is hidden.
 
+## Page analytics
+
+Run [`migrate-page-analytics.sql`](./migrate-page-analytics.sql) in Supabase
+after the blog admin setup. Open **Analytics** in the admin menu for daily
+totals and views per public page over the last 7 or 30 days. Counts start
+after setup. The database stores daily counts by URL path in Philippine time.
+Tracking uses the existing Supabase connection and does not set cookies or
+store visitor identifiers.
+
 ## Google sign-in for the admin dashboard
 
 1. Create a **Web application** OAuth client in Google Cloud. Set the authorized

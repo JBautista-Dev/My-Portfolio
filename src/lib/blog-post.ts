@@ -5,6 +5,7 @@ export const blogImageCountLimit = 3;
 export const blogImageAltLimit = 200;
 export const blogImageSizes = { banner: "1536x864", content: "1536x1024" } as const;
 export type BlogImagePlacement = keyof typeof blogImageSizes;
+export type BlogDraftReview = { notes: string[]; usedReferences: boolean; linksNeedReview: boolean };
 
 const blogCostFormat = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,

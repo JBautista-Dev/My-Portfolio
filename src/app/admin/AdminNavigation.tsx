@@ -10,16 +10,18 @@ import { buttonClass } from "./controls";
 export default function AdminNavigation({ remainingMs }: { remainingMs: number }) {
   const pathname = usePathname();
   const postsActive = pathname === "/admin" || pathname.startsWith("/admin/posts/");
+  const analyticsActive = pathname === "/admin/analytics";
   const projectsActive = pathname === "/admin/projects" || pathname.startsWith("/admin/projects/");
   const contentActive = pathname === "/admin/content";
   const mediaActive = pathname === "/admin/media/library";
-  if (!postsActive && !projectsActive && !contentActive && !mediaActive) return null;
+  if (!postsActive && !analyticsActive && !projectsActive && !contentActive && !mediaActive) return null;
 
   const links = [
     { label: "Blog posts", href: "/admin", active: postsActive },
     { label: "Projects", href: "/admin/projects", active: projectsActive },
     { label: "Content", href: "/admin/content", active: contentActive },
     { label: "Media", href: "/admin/media/library", active: mediaActive },
+    { label: "Analytics", href: "/admin/analytics", active: analyticsActive },
   ];
 
   return (

@@ -1,9 +1,21 @@
 import "server-only";
+import { MarkdownManager } from "@tiptap/markdown";
 import { isIP } from "node:net";
 import { draftInputLimits, escapeMarkdownLabel } from "./blog-post";
 
 export type ResearchSource = { url?: string; title?: string };
 export type DraftSection = { markdown: string; source_urls: string[] };
+
+const draftMarkdown = new MarkdownManager({ extensions: [] }).instance;
+
+export function hasDraftLinks(markdown: string) {
+  let hasLinks = false;
+  const tokens = draftMarkdown.lexer(markdown, { gfm: false });
+  draftMarkdown.walkTokens(tokens, (token) => {
+    if (token.type === "link" || token.type === "image") hasLinks = true;
+  });
+  return hasLinks;
+}
 
 function publicUrl(value: string) {
   if (value.length > draftInputLimits.sourceUrl || !/^https?:\/\//i.test(value) || !URL.canParse(value)) return null;
@@ -50,16 +62,20 @@ export function formatResearchedArticle(sections: DraftSection[], reportedSource
   }
 
   const cited = new Map<string, URL>();
+  let linksNeedReview = false;
   const body = sections.map((section) => {
     const markdown = section.markdown.trim();
     if (!markdown) return "";
+    if (hasDraftLinks(markdown)) linksNeedReview = true;
     const links = new Map<string, string>();
     for (const value of section.source_urls) {
       const url = typeof value === "string" ? publicUrl(value) : null;
-      if (!url) continue;
-      const key = sourceKey(url);
+      const key = url ? sourceKey(url) : "";
       const source = sources.get(key);
-      if (!source) continue;
+      if (!source) {
+        linksNeedReview = true;
+        continue;
+      }
       cited.set(key, source.url);
       links.set(key, `[${source.label}](<${source.url.href}>)`);
     }
@@ -75,5 +91,5 @@ export function formatResearchedArticle(sections: DraftSection[], reportedSource
     return ![...cited.values()].some((url) => researchDomain(url) === domain || url.hostname.endsWith(`.${domain}`));
   }).length;
 
-  return { body, uncited };
+  return { body, uncited, linksNeedReview };
 }

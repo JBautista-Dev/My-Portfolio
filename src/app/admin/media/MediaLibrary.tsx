@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { TrashIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
+import type { PortfolioMediaItem } from "@/lib/portfolio-media";
 import { buttonClass } from "../controls";
 
-type MediaPage = { images: { url: string; createdAt: string }[]; nextOffset: number | null };
+type MediaPage = { images: PortfolioMediaItem[]; nextOffset: number | null };
 const uploadDate = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
 
 async function fetchPage(offset: number, signal?: AbortSignal): Promise<MediaPage> {
@@ -13,7 +15,10 @@ async function fetchPage(offset: number, signal?: AbortSignal): Promise<MediaPag
   return response.json();
 }
 
-export default function MediaLibrary({ onChoose }: { onChoose?: (url: string) => void }) {
+export default function MediaLibrary({ onChoose, onDelete }: {
+  onChoose?: (url: string) => void;
+  onDelete?: (image: PortfolioMediaItem) => void;
+}) {
   const [page, setPage] = useState<MediaPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -50,7 +55,8 @@ export default function MediaLibrary({ onChoose }: { onChoose?: (url: string) =>
       {page?.images.length === 0 && <p className="text-sm text-muted">No saved images yet.</p>}
       {Boolean(page?.images.length) && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {page?.images.map(({ url, createdAt }) => {
+          {page?.images.map((image) => {
+            const { url, createdAt } = image;
             const thumbnail = (
               <>
                 <Image unoptimized src={url} alt="" width={320} height={240}
@@ -71,6 +77,12 @@ export default function MediaLibrary({ onChoose }: { onChoose?: (url: string) =>
                   <a href={url} target="_blank" rel="noreferrer" aria-label={`Open image saved ${uploadDate.format(new Date(createdAt))}`} className={cardClass}>
                     {thumbnail}
                   </a>
+                )}
+                {onDelete && (
+                  <button type="button" aria-label={`Delete image saved ${uploadDate.format(new Date(createdAt))}`}
+                    onClick={() => onDelete(image)} className={`${buttonClass} mt-2 w-full px-2`}>
+                    <TrashIcon aria-hidden="true" className="size-4" /> Delete
+                  </button>
                 )}
               </li>
             );

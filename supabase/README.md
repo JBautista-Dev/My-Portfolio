@@ -163,6 +163,12 @@ media and admin setup migrations. It gives active admins access to list images
 in the existing bucket. Open **Media** in the admin menu to browse and upload
 images, or choose **Choose from media** in an editor to reuse a saved image.
 
+Run [`migrate-media-delete.sql`](./migrate-media-delete.sql) to enable **Delete**
+in the media library. The confirmation lists saved posts, projects, and site
+content that reference the selected file, including drafts and hidden projects.
+Replace a shared image in those locations before deleting it if you want to
+preserve the image or link on the site.
+
 Run [`migrate-blog-banners.sql`](./migrate-blog-banners.sql) before deploying the
 banner editor. Set a **Post banner** and **Teaser** before publishing or
 scheduling. The post displays its banner at the top, and the blog list shows a

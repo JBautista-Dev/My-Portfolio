@@ -13,8 +13,19 @@ const draftCostFormat = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,
 });
 
+const suggestedTopics = [
+  "How to learn a new skill in 30 days",
+  "Small habits that make busy weeks easier",
+  "How to plan a weekend trip on a budget",
+  "A beginner’s guide to starting a creative hobby",
+  "How to spend less time on your phone",
+  "How to make weeknight meal planning simpler",
+  "How to get a stalled personal project moving again",
+];
+
 export default function PostEditor({ id, post, aiEnabled }: { id: string; post: BlogPost | null; aiEnabled: boolean }) {
   const [writingMode, setWritingMode] = useState<"manual" | "ai">("manual");
+  const [draftTopic, setDraftTopic] = useState("");
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
@@ -196,7 +207,16 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               <legend className="sr-only">AI draft inputs</legend>
               <label className={labelClass}>
                 Topic
-                <input name="topic" required maxLength={draftInputLimits.topic} placeholder="What would you like to write about?" className={inputClass} />
+                <input name="topic" value={draftTopic} onChange={(event) => setDraftTopic(event.target.value)}
+                  required maxLength={draftInputLimits.topic} placeholder="What would you like to write about?" className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                Suggested topics
+                <select value={suggestedTopics.includes(draftTopic) ? draftTopic : ""}
+                  onChange={(event) => setDraftTopic(event.target.value)} className={inputClass}>
+                  <option value="" disabled>Choose a suggestion</option>
+                  {suggestedTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
+                </select>
               </label>
               <label className={labelClass}>
                 Reference websites (optional)

@@ -11,8 +11,39 @@ type OpenAIOutput = {
 };
 type OpenAIResponse = {
   status: string;
+  model?: string;
+  service_tier?: string | null;
   output?: OpenAIOutput[];
+  usage?: {
+    input_tokens: number;
+    input_tokens_details?: { cached_tokens?: number };
+    output_tokens: number;
+  } | null;
 };
+
+// Standard USD rates per million tokens. https://developers.openai.com/api/docs/pricing
+const tokenRates = new Map([
+  ["gpt-5-mini", { input: 0.25, cachedInput: 0.025, output: 2 }],
+  ["gpt-5.4-mini", { input: 0.75, cachedInput: 0.075, output: 4.5 }],
+]);
+const webSearchRate = 0.01;
+
+function estimateDraftCost(result: OpenAIResponse, requestedModel: string): number | null {
+  const model = (result.model ?? requestedModel).replace(/-\d{4}-\d{2}-\d{2}$/, "");
+  const rates = tokenRates.get(model);
+  const { usage } = result;
+  if (!rates || !usage || (result.service_tier && result.service_tier !== "default")) return null;
+
+  const { input_tokens: input, output_tokens: output } = usage;
+  const cachedInput = usage.input_tokens_details?.cached_tokens ?? 0;
+  if (![input, cachedInput, output].every((count) => Number.isSafeInteger(count) && count >= 0) || cachedInput > input) return null;
+
+  const searchCalls = result.output?.filter((item) =>
+    item.type === "web_search_call" && item.status === "completed" && item.action?.type === "search"
+  ).length ?? 0;
+  const tokenCost = ((input - cachedInput) * rates.input + cachedInput * rates.cachedInput + output * rates.output) / 1_000_000;
+  return tokenCost + searchCalls * webSearchRate;
+}
 
 const stringField = { type: "string" };
 const researchSections = {
@@ -30,6 +61,8 @@ export async function requestBlogDraft(topic: string, notes: string, sites: URL[
   if (!apiKey) return { error: "Set OPENAI_API_KEY on the server to generate drafts." };
   const research = sites.length > 0;
   const draftField = research ? "sections" : "body";
+  const model = process.env.OPENAI_BLOG_MODEL?.trim() || (research ? "gpt-5.4-mini" : "gpt-5-mini");
+  let costUsd: number | null | undefined;
 
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
@@ -38,7 +71,7 @@ export async function requestBlogDraft(topic: string, notes: string, sites: URL[
       signal: AbortSignal.timeout(research ? 85_000 : 50_000),
       cache: "no-store",
       body: JSON.stringify({
-        model: process.env.OPENAI_BLOG_MODEL?.trim() || (research ? "gpt-5.4-mini" : "gpt-5-mini"),
+        model,
         store: false,
         max_output_tokens: research ? 7500 : 5000,
         ...(research && {
@@ -84,20 +117,21 @@ export async function requestBlogDraft(topic: string, notes: string, sites: URL[
     }
 
     const result: OpenAIResponse = await response.json();
+    costUsd = estimateDraftCost(result, model);
     const content = result.output?.filter((item) => item.type === "message").flatMap((item) => item.content ?? []);
     const text = content?.filter((item) => item.type === "output_text").map((item) => item.text).join("");
-    if (result.status !== "completed" || !text) return { error: "OpenAI did not return a complete draft. Try a revised topic or fewer notes." };
+    if (result.status !== "completed" || !text) return { error: "OpenAI did not return a complete draft. Try a revised topic or fewer notes.", costUsd };
 
     const parsed: (Partial<Draft> & { sections?: DraftSection[] }) | null = JSON.parse(text);
     const researched = research && Array.isArray(parsed?.sections) ? formatResearchedArticle(parsed.sections, collectResearchSources(result.output ?? []), sites) : null;
-    if (research && !researched) return { error: "OpenAI could not cite pages from the selected websites. Try another public link or give it a more specific topic." };
+    if (research && !researched) return { error: "OpenAI could not cite pages from the selected websites. Try another public link or give it a more specific topic.", costUsd };
 
     const draft = parseDraft({ ...parsed, body: researched?.body ?? parsed?.body });
-    if (!draft) return { error: "OpenAI returned a draft outside the editor’s limits. Try generating it again." };
-    return { draft, uncited: researched?.uncited ?? 0 };
+    if (!draft) return { error: "OpenAI returned a draft outside the editor’s limits. Try generating it again.", costUsd };
+    return { draft, uncited: researched?.uncited ?? 0, costUsd };
   } catch (error) {
     console.error("OpenAI blog draft request could not be completed:", error instanceof Error ? error.name : "Unknown error");
-    return { error: "The draft request could not be completed. Try again." };
+    return { error: "The draft request could not be completed. Try again.", costUsd };
   }
 }
 

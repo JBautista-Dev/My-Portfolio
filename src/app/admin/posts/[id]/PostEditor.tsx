@@ -9,6 +9,10 @@ import { generateDraft, savePost } from "../../actions";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import ImageUpload from "../../ImageUpload";
 
+const draftCostFormat = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4,
+});
+
 export default function PostEditor({ id, post, aiEnabled }: { id: string; post: BlogPost | null; aiEnabled: boolean }) {
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
@@ -19,7 +23,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
   const [imageAlt, setImageAlt] = useState("");
   const [imageMessage, setImageMessage] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [draftMessage, setDraftMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [draftMessage, setDraftMessage] = useState<{ text: string; error?: boolean; costUsd?: number | null } | null>(null);
   const [generating, startGeneration] = useTransition();
   const [saveState, submitPost, saving] = useActionState(savePost.bind(null, id, post?.updated_at ?? null), {});
   const busy = saving || generating || uploading;
@@ -46,8 +50,9 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
     startGeneration(async () => {
       try {
         const result = await generateDraft(topic, notes, sources);
+        const costUsd = "costUsd" in result ? result.costUsd : undefined;
         if (!("draft" in result) || !result.draft) {
-          setDraftMessage({ text: result.error ?? "The draft request failed. Try again.", error: true });
+          setDraftMessage({ text: result.error ?? "The draft request failed. Try again.", error: true, costUsd });
           return;
         }
 
@@ -59,7 +64,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
         const text = result.uncited
           ? `Draft added to the editor. ${result.uncited} of the requested links did not appear in its citations. Review the sources before publishing.`
           : "Draft added to the editor. Review it before saving or publishing.";
-        setDraftMessage({ text });
+        setDraftMessage({ text, costUsd });
       } catch {
         setDraftMessage({ text: "The draft request failed. Try again.", error: true });
       }
@@ -174,7 +179,20 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
             </fieldset>
           </form>
         ) : <p className="mt-3 text-sm text-muted">Set OPENAI_API_KEY on the server to enable draft generation.</p>}
-        {draftMessage && <p role={draftMessage.error ? "alert" : "status"} className={`mt-3 text-sm ${draftMessage.error ? "text-text" : "text-accent-text"}`}>{draftMessage.text}</p>}
+        {draftMessage && (
+          <div role={draftMessage.error ? "alert" : "status"} className="mt-3 space-y-2 text-sm">
+            <p className={draftMessage.error ? "text-text" : "text-accent-text"}>{draftMessage.text}</p>
+            {draftMessage.costUsd === null && <p className="text-muted">Estimated generation cost unavailable.</p>}
+            {typeof draftMessage.costUsd === "number" && (
+              <dl className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                <dt className="text-muted">Estimated generation cost</dt>
+                <dd className="font-semibold tabular-nums text-text">
+                  {draftMessage.costUsd > 0 && draftMessage.costUsd < 0.0001 ? "<$0.0001" : draftCostFormat.format(draftMessage.costUsd)} USD
+                </dd>
+              </dl>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

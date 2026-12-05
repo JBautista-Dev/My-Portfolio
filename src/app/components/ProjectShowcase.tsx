@@ -17,7 +17,7 @@ function disposeSwap(swap: Swap | null) {
   swap?.motions.forEach((motion) => motion.cancel());
 }
 
-function captureCard(source: HTMLElement) {
+function captureCard(source: HTMLElement, host: HTMLElement) {
   const face = source.cloneNode(true) as HTMLElement;
   const image = source.querySelector("img");
   const clonedImage = face.querySelector("img");
@@ -27,10 +27,13 @@ function captureCard(source: HTMLElement) {
     clonedImage.src = image.currentSrc;
   }
   Object.assign(face.style, { position: "absolute", inset: "0", width: "100%", height: "100%", overflow: "hidden" });
-  return { face, rect: source.getBoundingClientRect(), radius: getComputedStyle(source).borderRadius };
+  const bounds = source.getBoundingClientRect();
+  const origin = host.getBoundingClientRect();
+  const rect = { left: bounds.left - origin.left, top: bounds.top - origin.top, width: bounds.width, height: bounds.height };
+  return { face, rect, radius: getComputedStyle(source).borderRadius };
 }
 
-function animateCard(source: ReturnType<typeof captureCard>, destination: ReturnType<typeof captureCard>, incoming: boolean) {
+function animateCard(host: HTMLElement, source: ReturnType<typeof captureCard>, destination: ReturnType<typeof captureCard>, incoming: boolean) {
   const { rect: start } = source;
   const { rect: target } = destination;
   const x = target.left - start.left;
@@ -43,9 +46,9 @@ function animateCard(source: ReturnType<typeof captureCard>, destination: Return
   layer.setAttribute("aria-hidden", "true");
   layer.setAttribute("inert", "");
   Object.assign(layer.style, {
-    position: "fixed",
+    position: "absolute",
     pointerEvents: "none",
-    zIndex: incoming ? "62" : "61",
+    zIndex: incoming ? "2" : "1",
     top: `${start.top}px`,
     left: `${start.left}px`,
     width: `${start.width}px`,
@@ -55,7 +58,7 @@ function animateCard(source: ReturnType<typeof captureCard>, destination: Return
     overflow: "hidden",
   });
   layer.append(source.face, destination.face);
-  document.body.append(layer);
+  host.append(layer);
 
   const timing: KeyframeAnimationOptions = {
     duration: incoming ? 590 : 625,
@@ -93,9 +96,10 @@ function animateCard(source: ReturnType<typeof captureCard>, destination: Return
 }
 
 export default function ProjectShowcase({ projects }: { projects: Project[] }) {
-  const [selection, setSelection] = useState<{ selectedKey?: string; choiceKeys: string[] }>({ choiceKeys: [] });
+  const [selection, setSelection] = useState<{ selectedKey?: string; choiceKeys: string[]; showPreviewLink?: boolean }>({ choiceKeys: [] });
   const [flight, setFlight] = useState<{ returningKey?: string } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const flightHostRef = useRef<HTMLDivElement>(null);
   const choicesRef = useRef<HTMLUListElement>(null);
   const nextFocus = useRef<number | null>(null);
   const swapRef = useRef<Swap | null>(null);
@@ -125,10 +129,11 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
 
   function selectProject(index: number, button: HTMLButtonElement, fromKeyboard: boolean) {
     const preview = previewRef.current;
+    const flightHost = flightHostRef.current;
     const previewCard = preview?.querySelector<HTMLElement>("[data-project-card]");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const target = previewCard?.getBoundingClientRect();
-    const previewInView = target && target.top >= 72 && target.top < window.innerHeight - 100;
+    const previewInView = target && target.bottom > 92 && target.top < window.innerHeight - 100;
 
     const previousSwap = swapRef.current;
     swapRef.current = null;
@@ -137,17 +142,17 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
     const nextSelection = {
       selectedKey: projectKey(choices[index]),
       choiceKeys: [...choices.filter((_, choiceIndex) => choiceIndex !== index).map(projectKey), activeKey],
+      showPreviewLink: !previewInView || target.top < 92,
     };
 
-    if (!previewCard || !previewInView || reducedMotion || !button.animate) {
+    if (!flightHost || !previewCard || !previewInView || reducedMotion || !button.animate) {
       setSelection(nextSelection);
       setFlight(null);
-      if (!previewInView) preview?.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
       return;
     }
 
-    const incoming = captureCard(button);
-    const outgoing = captureCard(previewCard);
+    const incoming = captureCard(button, flightHost);
+    const outgoing = captureCard(previewCard, flightHost);
     const oldPositions = new Map(Array.from(choicesRef.current?.children ?? [], (row) => [row, row.getBoundingClientRect().top]));
 
     flushSync(() => {
@@ -155,12 +160,12 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       setFlight({});
     });
 
-    const arrival = animateCard(incoming, captureCard(previewCard), true);
+    const arrival = animateCard(flightHost, incoming, captureCard(previewCard, flightHost), true);
     const swap: Swap = { motions: [arrival.motion], layers: [arrival.layer] };
     const returnButton = choicesRef.current?.lastElementChild?.querySelector("button");
     const returnTarget = returnButton?.getBoundingClientRect();
     if (returnButton && returnTarget && returnTarget.top < window.innerHeight && returnTarget.bottom > 0) {
-      const returning = animateCard(outgoing, captureCard(returnButton), false);
+      const returning = animateCard(flightHost, outgoing, captureCard(returnButton, flightHost), false);
       swap.motions.push(returning.motion);
       swap.layers.push(returning.layer);
       setFlight({ returningKey: activeKey });
@@ -187,7 +192,8 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   }
 
   return (
-    <div className={`grid items-start gap-5 ${choices.length ? "md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] md:gap-7" : ""}`}>
+    <div className={`relative grid items-start gap-5 [overflow-anchor:none] ${choices.length ? "md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] md:gap-7" : ""}`}>
+      <div ref={flightHostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30" />
       <div id="project-preview" ref={previewRef} className={`min-w-0 scroll-mt-24 ${flight ? "[&_[data-project-card]]:opacity-0" : ""}`}>
         <ProjectRow project={activeProject} />
       </div>
@@ -206,6 +212,11 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               </li>
             ))}
           </ul>
+          {selection.showPreviewLink && (
+            <a href="#project-preview" className="justify-self-start text-sm font-semibold text-accent-text underline underline-offset-4 md:hidden">
+              View selected project
+            </a>
+          )}
         </>
       )}
     </div>

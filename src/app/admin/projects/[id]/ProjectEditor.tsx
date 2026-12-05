@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import ProjectImage from "@/app/components/ProjectImage";
+import ProjectImage, { projectImageFitClass } from "@/app/components/ProjectImage";
 import { projectLimits, type AdminProject } from "@/lib/admin-project";
+import type { ProjectImageFit } from "@/lib/types";
 import ImageUpload from "../../ImageUpload";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import { saveProject } from "../actions";
@@ -20,6 +21,8 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
   });
   const [logo, setLogo] = useState(project?.logo ?? "");
   const [thumbnail, setThumbnail] = useState(project?.thumbnail ?? "");
+  const [imageFit, setImageFit] = useState<ProjectImageFit>(project?.image_fit ?? "cover");
+  const cover = thumbnail || logo;
   const [uploading, setUploading] = useState(false);
   const [state, action, saving] = useActionState(saveProject.bind(null, project ? String(project.id) : null, version), {});
 
@@ -74,15 +77,24 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           </div>
           <input type="hidden" name="thumbnail" value={thumbnail} />
           <input type="hidden" name="logo" value={logo} />
-          {thumbnail && (
+          {cover && (
             <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-bg">
-              <ProjectImage src={thumbnail} sizes="300px" className="object-cover" />
+              <ProjectImage src={cover} sizes="300px" className={projectImageFitClass[imageFit]} />
             </div>
           )}
           <div className="flex flex-wrap items-start gap-2">
-            <ImageUpload label={thumbnail ? "Replace thumbnail" : "Upload thumbnail"} onUpload={setThumbnail} onPendingChange={setUploading} />
-            {thumbnail && <button type="button" onClick={() => setThumbnail("")} className={buttonClass}>Remove</button>}
+            <ImageUpload label={thumbnail ? "Replace featured image" : "Upload featured image"} onUpload={setThumbnail} onPendingChange={setUploading} />
+            {thumbnail && <button type="button" onClick={() => setThumbnail("")} className={buttonClass}>Remove featured image</button>}
           </div>
+          <label className={labelClass}>
+            Featured image fit
+            <select name="imageFit" value={imageFit}
+              onChange={(event) => setImageFit(event.target.value === "fill" ? "fill" : "cover")} className={inputClass}>
+              <option value="cover">Cover</option>
+              <option value="fill">Fill</option>
+            </select>
+            <span className="font-normal text-muted">Cover crops to fit. Fill stretches to fit.</span>
+          </label>
           <div className="grid gap-3 border-t border-border pt-5">
             {logo && (
               <div className="relative aspect-[10/7] w-24 overflow-hidden rounded-lg border border-border bg-bg">
@@ -93,7 +105,7 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
               <ImageUpload label={logo ? "Replace logo" : "Upload logo"} onUpload={setLogo} onPendingChange={setUploading} />
               {logo && <button type="button" onClick={() => setLogo("")} className={buttonClass}>Remove logo</button>}
             </div>
-            <p className="text-sm text-muted">The thumbnail is used for the tile when a logo is empty.</p>
+            <p className="text-sm text-muted">The project card uses the logo when there’s no featured image.</p>
             {logo && (
               <label className="flex items-center gap-2.5 text-sm font-medium">
                 <input name="contain" type="checkbox" checked={fields.contain} onChange={(event) => change("contain", event.target.checked)} className="size-4 accent-accent" />

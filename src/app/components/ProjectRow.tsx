@@ -1,54 +1,35 @@
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import type { Project } from "@/lib/types";
-import ProjectImage from "./ProjectImage";
+import ProjectImage, { projectImageFitClass } from "./ProjectImage";
 
 export default function ProjectRow({ project }: { project: Project }) {
-  const tile = project.logo || project.thumbnail;
+  const cover = project.thumbnail || project.logo;
 
   return (
-    <article>
-      <details className="group">
-        <summary className="cursor-pointer list-none rounded-sm py-5 sm:py-6 [&::-webkit-details-marker]:hidden">
-          <h3 className="grid grid-cols-[3.5rem_minmax(0,1fr)_2rem] items-center gap-3 sm:grid-cols-[5rem_minmax(0,1fr)_2rem] sm:gap-6">
-            <span className="relative grid aspect-[10/7] place-items-center overflow-hidden rounded-md border border-border bg-black">
-              {tile ? (
-                <ProjectImage src={tile} sizes="(min-width: 640px) 80px, 56px"
-                  className={project.logo && project.contain ? "object-contain p-2" : "object-cover"} />
-              ) : <span aria-hidden="true" className="font-mono text-sm text-dim">{Array.from(project.title)[0]}</span>}
-            </span>
-            <span>
-              <span className="block text-xl leading-tight font-semibold tracking-tight group-hover:text-accent-text sm:text-2xl">
-                {project.title}
-              </span>
-              {project.tags.length > 0 && (
-                <span className="mt-1 block font-mono text-xs font-normal text-dim">
-                  {project.tags.join(" · ")}
-                </span>
-              )}
-            </span>
-            <span aria-hidden="true" className="grid size-8 place-items-center rounded-full border border-border-soft font-mono text-lg text-accent-text group-open:bg-surface-soft">
-              <span className="group-open:hidden">+</span>
-              <span className="hidden group-open:inline">−</span>
-            </span>
-          </h3>
-        </summary>
-        <div className="pb-6 sm:pl-[6.5rem]">
-          {project.thumbnail && (
-            <div className="relative mb-4 aspect-video max-w-3xl overflow-hidden rounded-xl border border-border bg-panel-a">
-              <ProjectImage src={project.thumbnail} sizes="(min-width: 900px) 768px, 90vw" className="object-cover" />
-            </div>
-          )}
-          <p className="max-w-3xl leading-relaxed text-muted">{project.description}</p>
-          <a
-            href={project.href}
-            target="_blank"
-            rel="noopener noreferrer"
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border-soft bg-panel-a">
+      <div className="relative grid aspect-video place-items-center overflow-hidden border-b border-border-soft bg-panel-b">
+        {cover ? (
+          <ProjectImage src={cover} sizes="(min-width: 640px) 320px, 68vw"
+            className={projectImageFitClass[project.image_fit ?? "cover"]} />
+        ) : (
+          <span aria-hidden="true" className="font-grotesk text-6xl font-bold text-accent-text/50">{Array.from(project.title)[0]}</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col items-start p-4 [overflow-wrap:anywhere] sm:p-5">
+        <h3 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">{project.title}</h3>
+        {project.tags.length > 0 && (
+          <p className="mt-2 font-mono text-xs leading-relaxed text-dim">{project.tags.join(" · ")}</p>
+        )}
+        <p className="mt-3 text-sm leading-relaxed text-muted">{project.description}</p>
+        <div className="mt-auto pt-4">
+          <a href={project.href} target="_blank" rel="noopener noreferrer"
             aria-label={`${project.title} (opens in a new tab)`}
-            className="mt-3 inline-block rounded-sm py-1 text-sm font-medium text-accent-text underline underline-offset-4"
-          >
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-soft px-3 text-sm font-medium text-accent-text transition-colors hover:bg-surface-soft">
             {project.thumb.replace(/^→\s*/, "")}
+            <ArrowUpRightIcon aria-hidden="true" className="size-4 shrink-0" />
           </a>
         </div>
-      </details>
+      </div>
     </article>
   );
 }

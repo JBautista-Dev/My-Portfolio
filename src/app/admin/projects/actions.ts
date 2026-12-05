@@ -3,8 +3,9 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getBlogAdmin } from "@/lib/admin-auth";
-import { isProjectId, projectLimits } from "@/lib/admin-project";
+import { isMissingProjectImageFit, isProjectId, projectLimits } from "@/lib/admin-project";
 import { isPortfolioMediaUrl } from "@/lib/portfolio-media";
+import type { ProjectImageFit } from "@/lib/types";
 
 type FormState = { error?: string };
 type ProjectImages = { logo: string; thumbnail: string | null };
@@ -32,12 +33,14 @@ export async function saveProject(id: string | null, version: string, _state: Fo
   const tagInput = text(form, "tags");
   const logo = text(form, "logo");
   const thumbnail = text(form, "thumbnail") || null;
+  const imageFit = text(form, "imageFit") || undefined;
   const sortOrder = Number(text(form, "sortOrder"));
   if (!title || title.length > projectLimits.title) return { error: "Enter a project title up to 140 characters." };
   if (!description || description.length > projectLimits.description) return { error: "Enter a project description up to 5,000 characters." };
   if (!validProjectLink(href)) return { error: "Enter a project link beginning with https:// or http://." };
   if (thumb.length > projectLimits.linkLabel || tagInput.length > projectLimits.tags) return { error: "Shorten the link label or tags." };
   if (!Number.isInteger(sortOrder) || sortOrder < -2147483648 || sortOrder > 2147483647) return { error: "Enter a whole number for display order." };
+  if (imageFit !== undefined && imageFit !== "cover" && imageFit !== "fill") return { error: "Choose Cover or Fill for the featured image." };
 
   const { client } = admin;
   let current: ProjectImages | null = null;
@@ -60,10 +63,18 @@ export async function saveProject(id: string | null, version: string, _state: Fo
     published: form.has("published"),
   };
 
-  const query = id
-    ? client.from("projects").update(changes).eq("id", id).eq("updated_at", version)
-    : client.from("projects").upsert({ ...changes, creation_id: version }, { onConflict: "creation_id", ignoreDuplicates: true });
-  let { data, error } = await query.select("id").maybeSingle<{ id: number }>();
+  function writeProject(values: typeof changes & { image_fit?: ProjectImageFit }) {
+    const query = id
+      ? client.from("projects").update(values).eq("id", id).eq("updated_at", version)
+      : client.from("projects").upsert({ ...values, creation_id: version }, { onConflict: "creation_id", ignoreDuplicates: true });
+    return query.select("id").maybeSingle<{ id: number }>();
+  }
+  let result = await writeProject(imageFit ? { ...changes, image_fit: imageFit } : changes);
+  if (imageFit && isMissingProjectImageFit(result.error)) {
+    if (imageFit === "fill") return { error: "Run the project image fit migration in Supabase before saving with Fill." };
+    result = await writeProject(changes);
+  }
+  let { data, error } = result;
   if (!id && !data && !error) {
     ({ data, error } = await client.from("projects").select("id").eq("creation_id", version).maybeSingle<{ id: number }>());
   }

@@ -1,6 +1,7 @@
 import MayaDealsPreview from "./MayaDealsPreview";
-import ProjectImage from "./ProjectImage";
+import ProjectImage, { projectImageFitClass } from "./ProjectImage";
 import ProjectRow from "./ProjectRow";
+import ProjectStrip from "./ProjectStrip";
 import { getSiteData } from "@/lib/content";
 
 const isMayaDeals = (href: string) => /^https?:\/\/(?:www\.)?maya\.ph\/deals\/?(?:[?#].*)?$/i.test(href);
@@ -41,15 +42,15 @@ export default async function Projects() {
             </div>
             {featured.thumbnail ? (
               <div className="relative aspect-video min-h-full overflow-hidden bg-panel-a">
-                <ProjectImage src={featured.thumbnail} sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+                <ProjectImage src={featured.thumbnail} sizes="(min-width: 1024px) 58vw, 100vw" className={projectImageFitClass[featured.image_fit ?? "cover"]} />
               </div>
             ) : mayaPreview ? <MayaDealsPreview content={content} /> : null}
           </article>
         )}
         {others.length > 0 && (
-          <div className="divide-y divide-border border-y border-border">
+          <ProjectStrip>
             {others.map((project) => <ProjectRow key={project.id ?? project.href} project={project} />)}
-          </div>
+          </ProjectStrip>
         )}
       </div>
     </section>

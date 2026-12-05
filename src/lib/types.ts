@@ -1,3 +1,5 @@
+export type ProjectImageFit = "cover" | "fill";
+
 export type Project = {
   id?: number;
   title: string;
@@ -7,6 +9,7 @@ export type Project = {
   thumb: string;
   logo: string;
   thumbnail?: string | null;
+  image_fit?: ProjectImageFit;
   contain?: boolean;
 };
 

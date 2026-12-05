@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
+import { ArrowUpRightIcon, ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { blogVisibilityKeys } from "@/lib/blog-post";
 import { listHomepagePosts } from "@/lib/blog-public";
@@ -22,8 +22,9 @@ export default async function Contact() {
           </div>
           <div>
             <button type="button" popoverTarget="contact-chat" popoverTargetAction="show"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink hover:brightness-110 lg:min-h-12 lg:px-6">
-              Open contact form
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-accent-ink transition-colors hover:brightness-110 lg:min-h-12 lg:px-6">
+              <ChatBubbleLeftEllipsisIcon aria-hidden="true" className="size-5" />
+              Let’s talk
             </button>
           </div>
         </div>

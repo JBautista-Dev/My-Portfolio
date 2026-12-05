@@ -7,7 +7,10 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
   const glowRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const showPrimary = content["hero.cta_primary_label"] && content["hero.cta_primary_href"];
-  const showSecondary = content["hero.cta_secondary_label"] && content["hero.cta_secondary_href"];
+  const secondaryLabel = content["hero.cta_secondary_label"];
+  const secondaryHref = content["hero.cta_secondary_href"];
+  const opensContactForm = secondaryHref === "#contact" || secondaryHref === "/#contact";
+  const secondaryClass = "rounded-md border border-border-strong px-4 py-3 font-mono sm:px-6 text-[13px] uppercase tracking-[0.1em] text-text transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]";
   const [terminalTitle, ...terminalLines] = content["hero.terminal_content"].split("\n");
 
   useEffect(() => {
@@ -81,7 +84,7 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
           >
             {content["hero.intro"]}
           </p>
-          {(showPrimary || showSecondary) && <div
+          {(showPrimary || (secondaryLabel && secondaryHref)) && <div
             className="reveal-hero mt-9 flex flex-wrap gap-4"
             style={{ "--d": "320ms" } as CSSProperties}
           >
@@ -91,12 +94,13 @@ export default function ParallaxHeroClient({ content }: { content: Content }) {
             >
               {content["hero.cta_primary_label"]}
             </a>}
-            {showSecondary && <a
-              href={content["hero.cta_secondary_href"]}
-              className="rounded-md border border-border-strong px-4 py-3 font-mono sm:px-6 text-[13px] uppercase tracking-[0.1em] text-text transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
-            >
-              {content["hero.cta_secondary_label"]}
-            </a>}
+            {secondaryLabel && secondaryHref && (opensContactForm ? (
+              <button type="button" popoverTarget="contact-chat" popoverTargetAction="show" className={secondaryClass}>
+                {secondaryLabel}
+              </button>
+            ) : (
+              <a href={secondaryHref} className={secondaryClass}>{secondaryLabel}</a>
+            ))}
           </div>}
         </div>
 

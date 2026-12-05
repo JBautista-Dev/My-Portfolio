@@ -10,6 +10,7 @@ const savedMessages: Record<string, string> = {
   save: "Post saved.",
   publish: "Post published.",
   schedule: "Post scheduled.",
+  "publication-date": "Publication date updated.",
   draft: "Post moved to draft.",
 };
 

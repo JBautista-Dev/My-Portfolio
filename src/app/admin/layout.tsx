@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <>
       {admin.state === "admin" && <AdminNavigation remainingMs={admin.remainingMs} />}
-      <main className="mx-auto min-h-[80vh] max-w-6xl px-6 pb-20 pt-8 sm:pt-12">{children}</main>
+      <main className="mx-auto min-h-[80vh] max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pt-12">{children}</main>
     </>
   );
 }

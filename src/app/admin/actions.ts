@@ -161,11 +161,13 @@ export async function savePost(id: string, version: string | null, _state: FormS
   let publishedAt = current?.published_at ?? null;
 
   if (intent === "schedule") {
-    if (status === "published") return { error: "Move this post to draft before scheduling it again." };
     const date = readScheduleInput(field(form, "schedule"));
-    if (!date || date.getTime() <= Date.now()) return { error: "Choose a future publishing time in Philippine time." };
-    status = "scheduled";
-    scheduledAt = date.toISOString();
+    if (!date) return { error: "Choose a valid publication date and time in Philippine time." };
+    const isFuture = date.getTime() > Date.now();
+    if (isFuture && status === "published") return { error: "Move this post to draft before scheduling a future publication." };
+    status = isFuture ? "scheduled" : "published";
+    scheduledAt = isFuture ? date.toISOString() : null;
+    publishedAt = isFuture ? null : date.toISOString();
   }
   if (intent === "publish") {
     status = "published";
@@ -179,7 +181,7 @@ export async function savePost(id: string, version: string | null, _state: FormS
   }
   if (status !== "draft" && (!excerpt || !body)) return { error: "Add a teaser and article before publishing or scheduling." };
   // Older published and scheduled posts can still be edited without a banner.
-  if (!bannerUrl && (intent === "publish" || intent === "schedule" || (status !== "draft" && current?.banner_url))) {
+  if (!bannerUrl && (intent === "publish" || (intent === "schedule" && current?.status !== "published") || (status !== "draft" && current?.banner_url))) {
     return { error: "Add a post banner before publishing or scheduling." };
   }
 
@@ -199,5 +201,8 @@ export async function savePost(id: string, version: string | null, _state: FormS
   revalidatePath("/admin");
   revalidatePath("/blog");
   revalidatePath("/blog/[slug]", "page");
-  redirect(`/admin/posts/${data.id}?saved=${intent}`);
+  const saved = intent === "schedule" && status === "published"
+    ? current?.status === "published" ? "publication-date" : "publish"
+    : intent;
+  redirect(`/admin/posts/${data.id}?saved=${saved}`);
 }

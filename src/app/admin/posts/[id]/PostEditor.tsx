@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
-import { blogImageAltLimit, draftInputLimits, formatBlogCost, formatPostDateTime, postLimits, toPostSlug, toScheduleInput, type BlogDraftReview, type BlogImagePlacement, type BlogPost } from "@/lib/blog-post";
+import { blogImageAltLimit, draftInputLimits, formatBlogCost, formatPostDateTime, postLimits, readScheduleInput, toPostSlug, toScheduleInput, type BlogDraftReview, type BlogImagePlacement, type BlogPost } from "@/lib/blog-post";
 import { generateDraft, savePost } from "../../actions";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import ImageUpload from "../../ImageUpload";
@@ -35,7 +35,9 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
   const [body, setBody] = useState(post?.body ?? "");
   const [bannerUrl, setBannerUrl] = useState(post?.banner_url ?? "");
   const [bannerAlt, setBannerAlt] = useState(post?.banner_alt ?? "");
-  const [schedule, setSchedule] = useState(toScheduleInput(post?.scheduled_at ?? null));
+  const savedSchedule = toScheduleInput(post?.scheduled_at ?? post?.published_at ?? null);
+  const [scheduleDate, setScheduleDate] = useState(savedSchedule.slice(0, 10));
+  const [scheduleTime, setScheduleTime] = useState(savedSchedule.slice(11));
   const [editorView, setEditorView] = useState<keyof typeof editorViews>("visual");
   const [imageAlt, setImageAlt] = useState("");
   const [imageLocation, setImageLocation] = useState("auto");
@@ -52,6 +54,8 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
   const preview = editorView === "preview";
   const bodyTooLong = body.length > postLimits.body;
   const isPublished = post?.status === "published";
+  const schedule = scheduleDate && scheduleTime ? `${scheduleDate}T${scheduleTime}` : "";
+  const selectedSchedule = readScheduleInput(schedule);
   const saveLabel = post?.status === "draft" || !post ? "Save draft" : "Save changes";
   const articleBlocks = useMemo(() => getArticleBlocks(body), [body]);
   const disclosureAdded = body.includes(aiDisclosure);
@@ -152,21 +156,26 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
         </button>
       </div>
       {writingMode === "manual" && draftFeedback && <div className="mb-6">{draftFeedback}</div>}
+      {writingMode === "manual" && (
+        <a href="#publishing" className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline-offset-4 hover:underline lg:hidden">
+          Jump to publishing
+        </a>
+      )}
 
       <form id="post-editor" action={submitPost} hidden={writingMode !== "manual"}
         className={writingMode === "manual" ? "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]" : undefined}>
         <fieldset disabled={busy} className="min-w-0 rounded-2xl border border-border-soft bg-panel-a">
           <legend className="sr-only">Post content</legend>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
             <span className="font-semibold">Content</span>
             <div className="flex flex-wrap gap-1" role="group" aria-label="Editor view">
               {(Object.keys(editorViews) as (keyof typeof editorViews)[]).map((view) => (
                 <button key={view} type="button" aria-pressed={editorView === view} onClick={() => setEditorView(view)}
-                  className={`${buttonClass} aria-pressed:bg-surface-soft`}>{editorViews[view]}</button>
+                  className={`${buttonClass} max-sm:px-2.5 aria-pressed:bg-surface-soft`}>{editorViews[view]}</button>
               ))}
             </div>
           </div>
-          <div hidden={preview} className={preview ? "hidden" : "grid gap-5 p-5 sm:p-6"}>
+          <div hidden={preview} className={preview ? "hidden" : "grid min-w-0 gap-5 p-4 sm:p-6"}>
             <label className={labelClass}>
               Title
               <input ref={titleInput} name="title" value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={postLimits.title} className={inputClass} />
@@ -251,9 +260,9 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
           )}
         </fieldset>
 
-        <fieldset disabled={busy} className="min-w-0 rounded-2xl border border-border-soft bg-panel-a p-5">
+        <fieldset disabled={busy} className="min-w-0 rounded-2xl border border-border-soft bg-panel-a p-4 sm:p-5">
           <legend className="sr-only">Publishing controls</legend>
-          <h2 className="text-lg font-semibold">Publishing</h2>
+          <h2 id="publishing" tabIndex={-1} className="scroll-mt-4 text-lg font-semibold">Publishing</h2>
           {post?.scheduled_at && <p className="mt-2 text-sm text-muted">Scheduled for {formatPostDateTime(post.scheduled_at)} PHT.</p>}
           {isPublished && <Link href={`/blog/${post.slug}`} className="mt-2 inline-block text-sm font-medium text-accent-text hover:underline">View published post</Link>}
           {body.trim() && (
@@ -292,17 +301,40 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
           <div className="mt-4 grid gap-2.5">
             <button name="intent" value="save" disabled={!title.trim() || bodyTooLong} className={isPublished ? primaryClass : buttonClass}>{saving ? "Saving…" : saveLabel}</button>
             {!isPublished && (
-              <>
-                <button name="intent" value="publish" disabled={!title.trim() || bodyTooLong} className={primaryClass}>Publish now</button>
-                <div className="mt-2 grid gap-2.5 border-t border-border pt-4">
-                  <label className={labelClass}>
-                    Publish time (PHT)
-                    <input name="schedule" type="datetime-local" value={schedule} onChange={(event) => setSchedule(event.target.value)} className={`${inputClass} text-sm [color-scheme:var(--control-color-scheme)]`} />
-                  </label>
-                  <button name="intent" value="schedule" disabled={!title.trim() || !schedule || bodyTooLong} className={buttonClass}>{post?.scheduled_at ? "Reschedule" : "Schedule post"}</button>
-                </div>
-              </>
+              <button name="intent" value="publish" disabled={!title.trim() || bodyTooLong} className={primaryClass}>Publish now</button>
             )}
+            <div className="mt-2 grid gap-2.5 border-t border-border pt-4">
+              <fieldset aria-describedby="publication-date-help" className="grid min-w-0 gap-2.5">
+                <legend className="mb-2 text-sm font-semibold">Publication date and time (PHT)</legend>
+                <p id="publication-date-help" className="text-sm text-muted">
+                  {isPublished
+                    ? "Choose a past date and time to update the date shown on the blog."
+                    : "A future time schedules the post. A past time publishes it now with the date you chose."}
+                </p>
+                <div className="grid min-w-0 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                  <label className={`${labelClass} min-w-0`}>
+                    Date
+                    <input type="date" value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)}
+                      className={`${inputClass} min-h-11 max-w-full [color-scheme:var(--control-color-scheme)]`} />
+                  </label>
+                  <label className={`${labelClass} min-w-0`}>
+                    Time
+                    <input type="time" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)}
+                      className={`${inputClass} min-h-11 max-w-full [color-scheme:var(--control-color-scheme)]`} />
+                  </label>
+                </div>
+                <input type="hidden" name="schedule" value={schedule} />
+                {selectedSchedule && (
+                  <p className="text-sm text-muted">
+                    <time dateTime={selectedSchedule.toISOString()}>{formatPostDateTime(selectedSchedule.toISOString())} PHT</time>
+                  </p>
+                )}
+              </fieldset>
+              <button name="intent" value="schedule"
+                disabled={!title.trim() || !selectedSchedule || bodyTooLong || (isPublished && schedule === savedSchedule)} className={buttonClass}>
+                {isPublished ? "Update publication date" : "Apply publication date"}
+              </button>
+            </div>
             {(isPublished || post?.status === "scheduled") && (
               <button name="intent" value="draft" disabled={!title.trim() || bodyTooLong} className={buttonClass}>{isPublished ? "Unpublish" : "Cancel schedule"}</button>
             )}

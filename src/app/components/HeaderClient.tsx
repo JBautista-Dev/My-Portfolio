@@ -55,11 +55,13 @@ export default function HeaderClient({
   brand,
   ctaLabel,
   ctaHref,
+  floatingContact,
 }: {
   navLinks: LinkItem[];
   brand: { prefix: string; suffix: string; image: string };
   ctaLabel: string;
   ctaHref: string;
+  floatingContact: React.ReactNode;
 }) {
   const pathname = usePathname();
   const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
@@ -185,6 +187,18 @@ export default function HeaderClient({
     });
   };
 
+  function renderCta(className: string, onLinkClick?: () => void) {
+    if (!ctaLabel || !ctaHref) return null;
+    if (ctaHref === "/#contact") {
+      return (
+        <button type="button" popoverTarget="contact-chat" popoverTargetAction="show" className={className}>
+          {ctaLabel}
+        </button>
+      );
+    }
+    return <a href={ctaHref} onClick={onLinkClick} className={className}>{ctaLabel}</a>;
+  }
+
   return (
     <>
     <header className="fixed top-0 left-0 z-50 w-full border-b border-border backdrop-blur-md bg-[var(--nav-bg)]">
@@ -212,12 +226,7 @@ export default function HeaderClient({
             </a>
           ))}
 
-          {ctaLabel && ctaHref && <a
-            href={ctaHref}
-            className="rounded-md bg-[var(--solid)] px-3.5 py-2 text-[var(--solid-ink)] transition-colors hover:bg-accent hover:text-[var(--accent-ink)]"
-          >
-            {ctaLabel}
-          </a>}
+          {renderCta("rounded-md bg-[var(--solid)] px-3.5 py-2 text-[var(--solid-ink)] transition-colors hover:bg-accent hover:text-[var(--accent-ink)]")}
         </nav>
 
         {/* Mobile controls */}
@@ -255,19 +264,13 @@ export default function HeaderClient({
               {label}
             </a>
           ))}
-          {ctaLabel && ctaHref && <a
-            href={ctaHref}
-            onClick={() => setOpen(false)}
-            className="text-[var(--accent-text)]"
-          >
-            {ctaLabel}
-          </a>}
+          {renderCta("self-start text-left text-[var(--accent-text)]", () => setOpen(false))}
         </nav>
       )}
     </header>
 
-    {/* Floating theme toggle — fixed lower-right, above page content. */}
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex flex-col items-center gap-2 sm:bottom-6 sm:right-6">
+      {floatingContact}
       <ThemeToggle theme={theme} onChange={applyTheme} />
     </div>
     </>

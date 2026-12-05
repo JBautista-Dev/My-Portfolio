@@ -199,6 +199,7 @@ export async function savePost(id: string, version: string | null, _state: FormS
   if (!data) return { error: "This post changed while you were editing it. Reload it before saving again." };
 
   revalidatePath("/admin");
+  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/blog/[slug]", "page");
   const saved = intent === "schedule" && status === "published"

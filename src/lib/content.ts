@@ -90,7 +90,10 @@ export const getSiteData = cache(async (): Promise<SiteData> => {
   // table keeps its shipped text rather than rendering as blank.
   const savedContent: Content = {};
   for (const row of content.data ?? []) {
-    if (row.key && typeof row.value === "string") savedContent[row.key] = row.value;
+    if (!row.key || typeof row.value !== "string" || row.key === "contact.email") continue;
+    savedContent[row.key] = row.key === "header.cta_href" && /^mailto:/i.test(row.value.trim())
+      ? "#contact"
+      : row.value;
   }
   const contentMap: Content = {
     ...defaultContent,

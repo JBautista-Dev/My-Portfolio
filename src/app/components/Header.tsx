@@ -1,4 +1,5 @@
 import HeaderClient from "./HeaderClient";
+import ContactClient from "./ContactClient";
 import { getSiteData } from "@/lib/content";
 import { blogVisibilityKeys } from "@/lib/blog-post";
 import { orderLegacyNavigation, siteCollectionMarker } from "@/lib/site-editor";
@@ -22,13 +23,13 @@ export default async function Header() {
   if (showBlog && !links.some((link) => isBlogLink(link.href))) {
     links.push({ label: "Blog", href: "/blog" });
   }
-  const email = content["contact.email"];
   return (
     <HeaderClient
       navLinks={links}
       brand={{ prefix: content["header.brand_prefix"], suffix: content["header.brand_suffix"], image: content["header.brand_image"] }}
       ctaLabel={content["header.cta_label"]}
-      ctaHref={homeHref(content["header.cta_href"] || (email ? `mailto:${email}` : ""))}
+      ctaHref={homeHref(content["header.cta_href"] || "#contact")}
+      floatingContact={<ContactClient content={content} />}
     />
   );
 }

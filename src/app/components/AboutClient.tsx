@@ -1,16 +1,19 @@
 "use client";
 import { useReveal } from "./useReveal";
+import SocialLinks from "./SocialLinks";
 import { toParagraphs } from "@/lib/paragraphs";
-import type { Content } from "@/lib/types";
+import type { Content, LinkItem } from "@/lib/types";
 
 export default function AboutClient({
   content,
   coreSkills,
   workingSkills,
+  socialLinks,
 }: {
   content: Content;
   coreSkills: string[];
   workingSkills: string[];
+  socialLinks: LinkItem[];
 }) {
   const { ref, visible } = useReveal<HTMLDivElement>();
 
@@ -41,6 +44,7 @@ export default function AboutClient({
                 {text}
               </p>
             ))}
+            <SocialLinks links={socialLinks} />
           </div>
         </div>
 

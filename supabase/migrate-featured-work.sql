@@ -11,6 +11,5 @@ from (values
 where project.href = edits.href and project.description = edits.original;
 
 insert into public.site_content (key, value, section, label, sort_order) values
-  ('contact.email', 'joshuabautista0531@gmail.com', 'contact', 'Public contact email', 1),
   ('work.maya_outcome', 'I built a way for Maya’s content team to publish promotions on their own, from the searchable deals listing to each individual offer.', 'work', 'Maya case study introduction', 1)
 on conflict (key) do nothing;

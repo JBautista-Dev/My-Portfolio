@@ -1,13 +1,14 @@
 import Image from "next/image";
 import { getSiteData } from "@/lib/content";
 import { toParagraphs } from "@/lib/paragraphs";
+import SocialLinks from "../../components/SocialLinks";
 
 // Next requires a literal here. Keep in sync with CONTENT_REVALIDATE
 // in src/lib/supabase.ts.
 export const revalidate = 3600;
 
 export default async function AboutPage() {
-  const { content } = await getSiteData();
+  const { content, socialLinks } = await getSiteData();
   const image = content["about.page_image"];
 
   return (
@@ -27,6 +28,7 @@ export default async function AboutPage() {
               {text}
             </p>
           ))}
+          <SocialLinks links={socialLinks} />
         </div>
         {image && <div className="shrink-0">
           <Image

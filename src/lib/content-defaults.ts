@@ -102,7 +102,7 @@ export const contentDefaults: ContentField[] = [
   ["header.brand_suffix", "works", "header", "Brand text after the mark"],
   ["header.brand_image", "", "header", "Logo image", "image"],
   ["header.cta_label", "Get in touch", "header", "Header button text"],
-  ["header.cta_href", "mailto:joshuabautista0531@gmail.com", "header", "Header button link", "link"],
+  ["header.cta_href", "#contact", "header", "Header button link", "link"],
 
   // ---------- Hero ----------
   ["hero.eyebrow", "→ HubSpot CMS & WordPress Developer", "hero", "Small line above the big title"],
@@ -165,7 +165,6 @@ export const contentDefaults: ContentField[] = [
   ["contact.heading_prefix", "Let's Work", "contact", "Heading first part"],
   ["contact.heading_accent", "Together", "contact", "Highlighted heading text"],
   ["contact.intro", "Have a project in mind? Send a message here.", "contact", "Introduction", "textarea"],
-  ["contact.email", "joshuabautista0531@gmail.com", "contact", "Public email used when the header button link is blank", "email"],
   ["contact.label_name", "Name", "contact", "Name field label"],
   ["contact.label_email", "Email", "contact", "Email field label"],
   ["contact.label_message", "Message", "contact", "Message field label"],

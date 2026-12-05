@@ -9,8 +9,8 @@ export type AdminProject = Project & {
 
 export const projectLimits = { title: 140, description: 5000, url: 2048, linkLabel: 100, tags: 350 };
 
-export function isMissingProjectImageFit(error: { code: string; message: string } | null) {
-  return Boolean(error && ["42703", "PGRST204"].includes(error.code) && error.message.includes("image_fit"));
+export function isMissingProjectImageSetting(error: { code: string; message: string } | null, field: "image_fit" | "image_position") {
+  return Boolean(error && ["42703", "PGRST204"].includes(error.code) && error.message.includes(field));
 }
 
 export function isProjectId(id: string) {

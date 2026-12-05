@@ -1,4 +1,4 @@
-export type ProjectImageFit = "cover" | "fill";
+import type { ProjectImageFit, ProjectImagePosition } from "./project-image-settings";
 
 export type Project = {
   id?: number;
@@ -10,6 +10,7 @@ export type Project = {
   logo: string;
   thumbnail?: string | null;
   image_fit?: ProjectImageFit;
+  image_position?: ProjectImagePosition;
   contain?: boolean;
 };
 

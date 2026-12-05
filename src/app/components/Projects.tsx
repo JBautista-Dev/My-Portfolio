@@ -1,7 +1,8 @@
 import MayaDealsPreview from "./MayaDealsPreview";
-import ProjectImage, { projectImageFitClass } from "./ProjectImage";
+import ProjectImage from "./ProjectImage";
 import ProjectShowcase from "./ProjectShowcase";
 import { getSiteData } from "@/lib/content";
+import { projectImageClass } from "@/lib/project-image-settings";
 
 const isMayaDeals = (href: string) => /^https?:\/\/(?:www\.)?maya\.ph\/deals\/?(?:[?#].*)?$/i.test(href);
 
@@ -41,7 +42,7 @@ export default async function Projects() {
             </div>
             {featured.thumbnail ? (
               <div className="relative aspect-video min-h-full overflow-hidden bg-panel-a">
-                <ProjectImage src={featured.thumbnail} sizes="(min-width: 1024px) 58vw, 100vw" className={projectImageFitClass[featured.image_fit ?? "cover"]} />
+                <ProjectImage src={featured.thumbnail} sizes="(min-width: 1024px) 58vw, 100vw" className={projectImageClass(featured.image_fit, featured.image_position)} />
               </div>
             ) : mayaPreview ? <MayaDealsPreview content={content} /> : null}
           </article>

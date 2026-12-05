@@ -3,12 +3,17 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getBlogAdmin } from "@/lib/admin-auth";
-import { isMissingProjectImageFit, isProjectId, projectLimits } from "@/lib/admin-project";
+import { isMissingProjectImageSetting, isProjectId, projectLimits } from "@/lib/admin-project";
 import { isPortfolioMediaUrl } from "@/lib/portfolio-media";
-import type { ProjectImageFit } from "@/lib/types";
+import { isProjectImageFit, isProjectImagePosition } from "@/lib/project-image-settings";
+import type { Project } from "@/lib/types";
 
 type FormState = { error?: string };
 type ProjectImages = { logo: string; thumbnail: string | null };
+type ImageSettings = Pick<Project, "image_fit" | "image_position">;
+const imageSettingFields = ["image_fit", "image_position"] as const;
+const imageSettingDefaults = { image_fit: "cover", image_position: "center" };
+const imageMigrationError = "Run migrate-project-image-fit.sql in Supabase before saving this image setting.";
 
 function text(form: FormData, key: string) {
   const value = form.get(key);
@@ -34,13 +39,15 @@ export async function saveProject(id: string | null, version: string, _state: Fo
   const logo = text(form, "logo");
   const thumbnail = text(form, "thumbnail") || null;
   const imageFit = text(form, "imageFit") || undefined;
+  const imagePosition = text(form, "imagePosition") || undefined;
   const sortOrder = Number(text(form, "sortOrder"));
   if (!title || title.length > projectLimits.title) return { error: "Enter a project title up to 140 characters." };
   if (!description || description.length > projectLimits.description) return { error: "Enter a project description up to 5,000 characters." };
   if (!validProjectLink(href)) return { error: "Enter a project link beginning with https:// or http://." };
   if (thumb.length > projectLimits.linkLabel || tagInput.length > projectLimits.tags) return { error: "Shorten the link label or tags." };
   if (!Number.isInteger(sortOrder) || sortOrder < -2147483648 || sortOrder > 2147483647) return { error: "Enter a whole number for display order." };
-  if (imageFit !== undefined && imageFit !== "cover" && imageFit !== "fill") return { error: "Choose Cover or Fill for the featured image." };
+  if (imageFit !== undefined && !isProjectImageFit(imageFit)) return { error: "Choose a valid fit for the featured image." };
+  if (imagePosition !== undefined && !isProjectImagePosition(imagePosition)) return { error: "Choose a valid position for the featured image." };
 
   const { client } = admin;
   let current: ProjectImages | null = null;
@@ -63,22 +70,30 @@ export async function saveProject(id: string | null, version: string, _state: Fo
     published: form.has("published"),
   };
 
-  function writeProject(values: typeof changes & { image_fit?: ProjectImageFit }) {
+  function writeProject(values: typeof changes & ImageSettings) {
     const query = id
       ? client.from("projects").update(values).eq("id", id).eq("updated_at", version)
       : client.from("projects").upsert({ ...values, creation_id: version }, { onConflict: "creation_id", ignoreDuplicates: true });
     return query.select("id").maybeSingle<{ id: number }>();
   }
-  let result = await writeProject(imageFit ? { ...changes, image_fit: imageFit } : changes);
-  if (imageFit && isMissingProjectImageFit(result.error)) {
-    if (imageFit === "fill") return { error: "Run the project image fit migration in Supabase before saving with Fill." };
-    result = await writeProject(changes);
+  const settings: ImageSettings = {
+    ...(imageFit && { image_fit: imageFit }),
+    ...(imagePosition && { image_position: imagePosition }),
+  };
+  let result = await writeProject({ ...changes, ...settings });
+  for (let attempt = 0; attempt < imageSettingFields.length; attempt++) {
+    const missing = imageSettingFields.find((field) => settings[field] && isMissingProjectImageSetting(result.error, field));
+    if (!missing) break;
+    if (settings[missing] !== imageSettingDefaults[missing]) return { error: imageMigrationError };
+    delete settings[missing];
+    result = await writeProject({ ...changes, ...settings });
   }
   let { data, error } = result;
   if (!id && !data && !error) {
     ({ data, error } = await client.from("projects").select("id").eq("creation_id", version).maybeSingle<{ id: number }>());
   }
   if (error) {
+    if (error.code === "23514" && error.message.includes("projects_image_fit_check")) return { error: imageMigrationError };
     console.error("Could not save project:", error.code);
     return { error: "The project could not be saved. Check the database setup or try again." };
   }

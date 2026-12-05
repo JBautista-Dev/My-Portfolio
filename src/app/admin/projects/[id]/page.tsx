@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBlogAdmin } from "@/lib/admin-auth";
-import { isMissingProjectImageFit, isProjectId, type AdminProject } from "@/lib/admin-project";
+import { isMissingProjectImageSetting, isProjectId, type AdminProject } from "@/lib/admin-project";
 import ProjectEditor from "./ProjectEditor";
 
 export default async function ProjectEditorPage({ params, searchParams }: {
@@ -18,8 +18,9 @@ export default async function ProjectEditorPage({ params, searchParams }: {
   if (!isNew) {
     const fields = "id, title, description, href, thumb, tags, logo, thumbnail, contain, published, sort_order, updated_at";
     const readProject = (columns: string) => client.from("projects").select(columns).eq("id", id).maybeSingle<AdminProject>();
-    let result = await readProject(`${fields}, image_fit`);
-    if (isMissingProjectImageFit(result.error)) result = await readProject(fields);
+    let result = await readProject(`${fields}, image_fit, image_position`);
+    if (isMissingProjectImageSetting(result.error, "image_position")) result = await readProject(`${fields}, image_fit`);
+    if (isMissingProjectImageSetting(result.error, "image_fit")) result = await readProject(fields);
     loadFailed = Boolean(result.error);
     if (!result.data && !loadFailed) notFound();
     project = result.data;

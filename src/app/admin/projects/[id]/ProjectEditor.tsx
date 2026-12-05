@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import ProjectImage, { projectImageFitClass } from "@/app/components/ProjectImage";
+import ProjectImage from "@/app/components/ProjectImage";
 import { projectLimits, type AdminProject } from "@/lib/admin-project";
-import type { ProjectImageFit } from "@/lib/types";
+import { isProjectImageFit, isProjectImagePosition, projectImageClass, projectImageFits, projectImagePositions } from "@/lib/project-image-settings";
 import ImageUpload from "../../ImageUpload";
 import { buttonClass, inputClass, labelClass, primaryClass } from "../../controls";
 import { saveProject } from "../actions";
@@ -21,7 +21,8 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
   });
   const [logo, setLogo] = useState(project?.logo ?? "");
   const [thumbnail, setThumbnail] = useState(project?.thumbnail ?? "");
-  const [imageFit, setImageFit] = useState<ProjectImageFit>(project?.image_fit ?? "cover");
+  const [imageFit, setImageFit] = useState(project?.image_fit ?? "cover");
+  const [imagePosition, setImagePosition] = useState(project?.image_position ?? "center");
   const cover = thumbnail || logo;
   const [uploading, setUploading] = useState(false);
   const [state, action, saving] = useActionState(saveProject.bind(null, project ? String(project.id) : null, version), {});
@@ -79,7 +80,7 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           <input type="hidden" name="logo" value={logo} />
           {cover && (
             <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-bg">
-              <ProjectImage src={cover} sizes="300px" className={projectImageFitClass[imageFit]} />
+              <ProjectImage src={cover} sizes="300px" className={projectImageClass(imageFit, imagePosition)} />
             </div>
           )}
           <div className="flex flex-wrap items-start gap-2">
@@ -89,11 +90,17 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           <label className={labelClass}>
             Featured image fit
             <select name="imageFit" value={imageFit}
-              onChange={(event) => setImageFit(event.target.value === "fill" ? "fill" : "cover")} className={inputClass}>
-              <option value="cover">Cover</option>
-              <option value="fill">Fill</option>
+              onChange={({ target: { value } }) => { if (isProjectImageFit(value)) setImageFit(value); }} className={inputClass}>
+              {Object.entries(projectImageFits).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
             </select>
-            <span className="font-normal text-muted">Cover crops to fit. Fill stretches to fit.</span>
+            <span className="font-normal text-muted">{projectImageFits[imageFit].hint}</span>
+          </label>
+          <label className={labelClass}>
+            Featured image position
+            <select name="imagePosition" value={imagePosition}
+              onChange={({ target: { value } }) => { if (isProjectImagePosition(value)) setImagePosition(value); }} className={inputClass}>
+              {Object.entries(projectImagePositions).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
+            </select>
           </label>
           <div className="grid gap-3 border-t border-border pt-5">
             {logo && (

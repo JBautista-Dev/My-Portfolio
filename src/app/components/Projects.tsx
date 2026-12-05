@@ -1,7 +1,6 @@
 import MayaDealsPreview from "./MayaDealsPreview";
 import ProjectImage, { projectImageFitClass } from "./ProjectImage";
-import ProjectRow from "./ProjectRow";
-import ProjectStrip from "./ProjectStrip";
+import ProjectShowcase from "./ProjectShowcase";
 import { getSiteData } from "@/lib/content";
 
 const isMayaDeals = (href: string) => /^https?:\/\/(?:www\.)?maya\.ph\/deals\/?(?:[?#].*)?$/i.test(href);
@@ -47,11 +46,7 @@ export default async function Projects() {
             ) : mayaPreview ? <MayaDealsPreview content={content} /> : null}
           </article>
         )}
-        {others.length > 0 && (
-          <ProjectStrip>
-            {others.map((project) => <ProjectRow key={project.id ?? project.href} project={project} />)}
-          </ProjectStrip>
-        )}
+        {others.length > 0 && <ProjectShowcase projects={others} />}
       </div>
     </section>
   );

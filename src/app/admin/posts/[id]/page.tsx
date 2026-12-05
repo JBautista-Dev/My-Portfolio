@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBlogAdmin } from "@/lib/admin-auth";
 import { isPostId, postStatusLabels, type BlogPost } from "@/lib/blog-post";
+import { postStatusPillClass } from "../../controls";
 import PostEditor from "./PostEditor";
 
 export const maxDuration = 120;
@@ -46,7 +47,7 @@ export default async function AdminPostPage({ params, searchParams }: {
       <Link href="/admin" className="text-sm font-medium text-accent-text hover:underline">All posts</Link>
       <div className="mt-4 mb-7 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{isNew ? "New post" : "Edit post"}</h1>
-        {post && <span className="rounded-full border border-border-soft px-3 py-1 text-sm text-muted">{postStatusLabels[post.status]}</span>}
+        {post && <span className={`rounded-full border px-3 py-1 text-sm font-medium ${postStatusPillClass[post.status]}`}>{postStatusLabels[post.status]}</span>}
       </div>
       {saved && Object.hasOwn(savedMessages, saved) && <p role="status" className="mb-5 text-sm font-medium text-accent-text">{savedMessages[saved]}</p>}
       <PostEditor key={`${id}:${post?.updated_at ?? ""}`} id={post?.id ?? crypto.randomUUID()} post={post} aiEnabled={aiEnabled} />

@@ -3,7 +3,7 @@ import { ChevronRightIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { requireBlogAdmin } from "@/lib/admin-auth";
 import { blogVisibilityKeys, formatPostDateTime, postStatusLabels, type BlogPost } from "@/lib/blog-post";
 import BlogVisibilitySwitch from "./BlogVisibilitySwitch";
-import { buttonClass, primaryClass } from "./controls";
+import { buttonClass, postStatusPillClass, primaryClass } from "./controls";
 
 type AdminPost = Pick<BlogPost, "id" | "title" | "status" | "scheduled_at" | "published_at" | "updated_at">;
 
@@ -37,7 +37,7 @@ export default async function AdminPage() {
                 <Link href={`/admin/posts/${post.id}`} prefetch={false} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-surface-soft focus-visible:outline-offset-[-4px] sm:grid-cols-[minmax(0,1fr)_minmax(0,23rem)_auto] sm:px-7 sm:py-4">
                   <span className="min-w-0 font-semibold text-text [overflow-wrap:anywhere]">{post.title}</span>
                   <span className="col-start-1 row-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-start-2 sm:row-start-1">
-                    <span className={`rounded-full border border-border-soft px-2 py-0.5 text-xs font-medium ${post.status === "draft" ? "text-muted" : "bg-surface-soft text-accent-text"}`}>{postStatusLabels[post.status]}</span>
+                    <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${postStatusPillClass[post.status]}`}>{postStatusLabels[post.status]}</span>
                     <time className="text-xs text-muted sm:text-sm" dateTime={post.scheduled_at ?? post.published_at ?? post.updated_at}>
                       {formatPostDateTime(post.scheduled_at ?? post.published_at ?? post.updated_at)} PHT
                     </time>

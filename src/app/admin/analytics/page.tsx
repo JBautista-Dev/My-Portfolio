@@ -24,7 +24,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Analytics</h1>
+        <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Analytics</h1>
         <nav aria-label="Date range" className="flex flex-wrap gap-2">
           {[7, 30].map((days) => (
             <Link key={days} href={`/admin/analytics?days=${days}`} prefetch={false} scroll={false}
@@ -38,17 +38,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       {data ? (
         <div className="mt-8 grid gap-6">
           <dl className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border-soft bg-panel-a px-5 py-4">
+            <div className="rounded-[6px] border border-border-soft bg-panel-a px-5 py-4">
               <dt className="text-sm text-muted">Page views</dt>
-              <dd className="mt-1 text-3xl font-bold tabular-nums">{numberFormat.format(totalViews)}</dd>
+              <dd className="mt-1 text-3xl font-semibold tabular-nums">{numberFormat.format(totalViews)}</dd>
             </div>
-            <div className="rounded-2xl border border-border-soft bg-panel-a px-5 py-4">
+            <div className="rounded-[6px] border border-border-soft bg-panel-a px-5 py-4">
               <dt className="text-sm text-muted">Pages viewed</dt>
-              <dd className="mt-1 text-3xl font-bold tabular-nums">{numberFormat.format(pagesViewed)}</dd>
+              <dd className="mt-1 text-3xl font-semibold tabular-nums">{numberFormat.format(pagesViewed)}</dd>
             </div>
           </dl>
 
-          <section aria-labelledby="daily-views-heading" className="rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-7">
+          <section aria-labelledby="daily-views-heading" className="rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="daily-views-heading" className="text-xl font-semibold">Daily page views</h2>
               <p className="text-sm text-muted">Philippine time</p>
@@ -80,7 +80,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             ) : <p className="mt-4 text-sm text-muted">No views recorded in this period.</p>}
           </section>
 
-          <section aria-labelledby="page-views-heading" className="overflow-hidden rounded-2xl border border-border-soft bg-panel-a">
+          <section aria-labelledby="page-views-heading" className="overflow-hidden rounded-[6px] border border-border-soft bg-panel-a">
             <h2 id="page-views-heading" className="px-5 py-4 text-xl font-semibold sm:px-7">Views by page</h2>
             <table className="w-full table-fixed text-sm" aria-labelledby="page-views-heading">
               <thead className="border-y border-border text-muted">
@@ -104,7 +104,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </section>
         </div>
       ) : (
-        <p role="status" className="mt-8 rounded-2xl border border-border-soft bg-panel-a p-5 text-muted">
+        <p role="status" className="mt-8 rounded-[6px] border border-border-soft bg-panel-a p-5 text-muted">
           {error?.code === "PGRST202" ? "Run supabase/migrate-page-analytics.sql in Supabase to enable analytics." : "Analytics could not be loaded. Try refreshing the page."}
         </p>
       )}

@@ -45,7 +45,7 @@ export default async function SiteContentPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Site content</h1>
+      <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Site content</h1>
       <nav aria-label="Content sections" className="mt-6 flex flex-wrap gap-1 border-b border-border pb-4">
         {Object.entries(siteContentSections).map(([key, label]) => (
           <AdminSectionLink key={key} href={`/admin/content?section=${key}`} active={key === section}>

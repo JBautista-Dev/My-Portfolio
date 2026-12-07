@@ -164,7 +164,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
 
       <form id="post-editor" action={submitPost} hidden={writingMode !== "manual"}
         className={writingMode === "manual" ? "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]" : undefined}>
-        <fieldset disabled={busy} className="min-w-0 rounded-2xl border border-border-soft bg-panel-a">
+        <fieldset disabled={busy} className="min-w-0 rounded-[6px] border border-border-soft bg-panel-a">
           <legend className="sr-only">Post content</legend>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
             <span className="font-semibold">Content</span>
@@ -190,12 +190,12 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               <textarea name="excerpt" value={excerpt} onChange={(event) => setExcerpt(event.target.value)} rows={3} maxLength={postLimits.excerpt} className={inputClass} />
               <span className="font-normal text-muted">Shown with the thumbnail in the blog list.</span>
             </label>
-            <section aria-labelledby="post-banner-heading" className="grid gap-3 rounded-xl border border-border-soft p-3 sm:p-4">
+            <section aria-labelledby="post-banner-heading" className="grid gap-3 rounded-[6px] border border-border-soft p-3 sm:p-4">
               <h3 id="post-banner-heading" className="font-semibold">Post banner</h3>
               <input type="hidden" name="bannerUrl" value={bannerUrl} />
               {bannerUrl ? (
                 <Image unoptimized src={bannerUrl} alt={bannerAlt} width={1536} height={864}
-                  className="aspect-video w-full rounded-lg border border-border-soft object-cover" />
+                  className="aspect-video w-full rounded-[5px] border border-border-soft object-cover" />
               ) : <p className="text-sm text-muted">Add a banner before publishing or scheduling.</p>}
               <label className={labelClass}>
                 Banner description (alt text)
@@ -220,7 +220,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               Article (Markdown)
               <textarea name="body" value={body} onChange={(event) => updateBody(event.target.value)} rows={16} maxLength={postLimits.body} className={`${inputClass} font-mono text-sm leading-relaxed`} />
             </label>
-            {bodyTooLong && <p role="alert" className="text-sm text-text">Shorten the article to {postLimits.body.toLocaleString("en-US")} characters before saving.</p>}
+            {bodyTooLong && <p role="alert" className="text-sm text-danger">Shorten the article to {postLimits.body.toLocaleString("en-US")} characters before saving.</p>}
             <div ref={imageTools} className="grid scroll-mt-4 gap-4 border-t border-border pt-5">
               {articleBlocks.blocks.length > 0 && (
                 <label className={`${labelClass} min-w-0`}>
@@ -251,22 +251,22 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
           </div>
           {preview && (
             <article className="min-h-64 p-5 [overflow-wrap:anywhere] sm:p-6">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title || "Untitled post"}</h2>
+              <h2 className="text-[22px] font-semibold tracking-[-0.01em]">{title || "Untitled post"}</h2>
               {excerpt && <p className="mt-3 text-lg text-muted">{excerpt}</p>}
             {bannerUrl && <Image unoptimized src={bannerUrl} alt={bannerAlt} width={1536} height={864}
-              className="mt-5 aspect-video w-full rounded-xl border border-border-soft object-cover" />}
+              className="mt-5 aspect-video w-full rounded-[6px] border border-border-soft object-cover" />}
               {body ? <div className="mt-6"><BlogMarkdown body={body} /></div> : <p className="mt-6 text-muted">Write an article to preview it here.</p>}
             </article>
           )}
         </fieldset>
 
-        <fieldset disabled={busy} className="min-w-0 rounded-2xl border border-border-soft bg-panel-a p-4 sm:p-5">
+        <fieldset disabled={busy} className="min-w-0 rounded-[6px] border border-border-soft bg-panel-a p-4 sm:p-5">
           <legend className="sr-only">Publishing controls</legend>
           <h2 id="publishing" tabIndex={-1} className="scroll-mt-4 text-lg font-semibold">Publishing</h2>
           {post?.scheduled_at && <p className="mt-2 text-sm text-muted">Scheduled for {formatPostDateTime(post.scheduled_at)} PHT.</p>}
           {isPublished && <Link href={`/blog/${post.slug}`} className="mt-2 inline-block text-sm font-medium text-accent-text hover:underline">View published post</Link>}
           {body.trim() && (
-            <details open={draftReview ? true : undefined} className="mt-4 rounded-lg border border-border-soft px-3 py-2.5 text-sm">
+            <details open={draftReview ? true : undefined} className="mt-4 rounded-[5px] border border-border-soft px-3 py-2.5 text-sm">
               <summary className="cursor-pointer font-medium">Editorial review</summary>
               <ul className="mt-2 list-disc space-y-1.5 ps-4 text-muted">
                 <li>Verify factual claims and citations against reliable sources.</li>
@@ -299,7 +299,7 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
             </details>
           )}
           <div className="mt-4 grid gap-2.5">
-            <button name="intent" value="save" disabled={!title.trim() || bodyTooLong} className={isPublished ? primaryClass : buttonClass}>{saving ? "Saving…" : saveLabel}</button>
+            <button name="intent" value="save" data-shortcut-save="" disabled={!title.trim() || bodyTooLong} className={isPublished ? primaryClass : buttonClass}>{saving ? "Saving…" : saveLabel}</button>
             {!isPublished && (
               <button name="intent" value="publish" disabled={!title.trim() || bodyTooLong} className={primaryClass}>Publish now</button>
             )}
@@ -339,12 +339,12 @@ export default function PostEditor({ id, post, aiEnabled }: { id: string; post: 
               <button name="intent" value="draft" disabled={!title.trim() || bodyTooLong} className={buttonClass}>{isPublished ? "Unpublish" : "Cancel schedule"}</button>
             )}
           </div>
-          {saveState.error && <p role="alert" className="mt-4 text-sm font-medium text-text">{saveState.error}</p>}
+          {saveState.error && <p role="alert" className="mt-4 text-sm font-medium text-danger">{saveState.error}</p>}
         </fieldset>
       </form>
 
       <section id="ai-draft" aria-labelledby="draft-heading" hidden={writingMode !== "ai"}
-        className="max-w-3xl rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-6">
+        className="max-w-3xl rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-6">
         <h2 id="draft-heading" className="text-lg font-semibold">AI draft</h2>
         {aiEnabled ? (
           <form

@@ -7,7 +7,7 @@ import { buttonClass, inputClass, labelClass, primaryClass } from "../controls";
 
 function GoogleButton() {
   const { pending } = useFormStatus();
-  return <button type="submit" disabled={pending} className={`${buttonClass} w-full`}>{pending ? "Opening Google…" : "Continue with Google"}</button>;
+  return <button type="submit" disabled={pending} className={`${buttonClass} w-full`}>{pending ? "Opening Google…" : "Sign in with Google"}</button>;
 }
 
 export default function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
@@ -25,7 +25,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
           Password
           <input name="password" type="password" autoComplete="current-password" required maxLength={1024} className={inputClass} />
         </label>
-        {state.error && <p role="alert" className="text-sm font-medium text-text">{state.error}</p>}
+        {state.error && <p role="alert" className="text-sm font-medium text-danger">{state.error}</p>}
         <button type="submit" disabled={pending} className={primaryClass}>{pending ? "Signing in…" : "Sign in"}</button>
       </form>
     </>

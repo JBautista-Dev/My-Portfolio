@@ -35,7 +35,7 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
     <form action={action}>
       <fieldset disabled={saving || uploading} className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <legend className="sr-only">Project details</legend>
-        <div className="grid gap-5 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-6">
+        <div className="grid gap-5 rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-6">
           <label className={labelClass}>
             Title
             <input name="title" required maxLength={projectLimits.title} value={fields.title} onChange={(event) => change("title", event.target.value)} className={inputClass} />
@@ -66,12 +66,12 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
             Show on the portfolio
           </label>
           <div>
-            <button type="submit" className={primaryClass}>{saving ? "Saving…" : "Save project"}</button>
+            <button type="submit" data-shortcut-save="" className={primaryClass}>{saving ? "Saving…" : "Save project"}</button>
             {state.error && <p role="alert" className="mt-3 text-sm">{state.error}</p>}
           </div>
         </div>
 
-        <section aria-labelledby="project-images" className="grid gap-5 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-6">
+        <section aria-labelledby="project-images" className="grid gap-5 rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-6">
           <div>
             <h2 id="project-images" className="text-lg font-semibold">Project images</h2>
             <p className="mt-1 text-sm text-muted">JPEG, PNG, or WebP up to 4 MB.</p>
@@ -79,7 +79,7 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           <input type="hidden" name="thumbnail" value={thumbnail} />
           <input type="hidden" name="logo" value={logo} />
           {cover && (
-            <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-bg">
+            <div className="relative aspect-video overflow-hidden rounded-[5px] border border-border bg-bg">
               <ProjectImage src={cover} sizes="300px" className={projectImageClass(imageFit, imagePosition)} />
             </div>
           )}
@@ -104,7 +104,7 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           </label>
           <div className="grid gap-3 border-t border-border pt-5">
             {logo && (
-              <div className="relative aspect-[10/7] w-24 overflow-hidden rounded-lg border border-border bg-bg">
+              <div className="relative aspect-[10/7] w-24 overflow-hidden rounded-[5px] border border-border bg-bg">
                 <ProjectImage src={logo} sizes="96px" className={fields.contain ? "bg-black object-contain p-2" : "object-cover"} />
               </div>
             )}

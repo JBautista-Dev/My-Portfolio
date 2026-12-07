@@ -67,7 +67,7 @@ export default function MediaLibrary({ onChoose, onDelete }: {
                 </span>
               </>
             );
-            const cardClass = "block w-full overflow-hidden rounded-lg border border-border-soft bg-panel-a text-left hover:border-accent-text";
+            const cardClass = "block w-full overflow-hidden rounded-[5px] border border-border-soft bg-panel-a text-left hover:border-accent-text";
             return (
               <li key={url}>
                 {onChoose ? (
@@ -89,7 +89,7 @@ export default function MediaLibrary({ onChoose, onDelete }: {
           })}
         </ul>
       )}
-      {failed && <p role="alert" className="mt-3 text-sm text-text">The media library could not be loaded.</p>}
+      {failed && <p role="alert" className="mt-3 text-sm text-danger">The media library could not be loaded.</p>}
       {failed && !page && (
         <button type="button" className={`${buttonClass} mt-3`} onClick={() => {
           setLoading(true);

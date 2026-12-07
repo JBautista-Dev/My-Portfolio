@@ -29,7 +29,7 @@ export default async function ProjectEditorPage({ params, searchParams }: {
   return (
     <>
       <Link href="/admin/projects" className="text-sm font-semibold text-accent-text hover:underline">All projects</Link>
-      <h1 className="mt-4 mb-7 text-4xl font-bold tracking-tight sm:text-5xl">{isNew ? "New project" : "Edit project"}</h1>
+      <h1 className="mt-4 mb-7 text-[22px] font-semibold tracking-[-0.01em]">{isNew ? "New project" : "Edit project"}</h1>
       {saved === "1" && <p role="status" className="mb-5 text-sm font-medium text-accent-text">Project saved.</p>}
       {loadFailed ? (
         <p role="alert" className="text-muted">The project could not be loaded. Verify the Supabase setup.</p>

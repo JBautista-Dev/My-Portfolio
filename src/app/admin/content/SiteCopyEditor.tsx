@@ -24,7 +24,7 @@ export default function SiteCopyEditor({ section, fields, values, projects = [] 
   const dirty = Object.keys(edits).some((key) => edits[key] !== values[key]);
 
   return (
-    <form action={submit} aria-label={`${editableContentSections[section]} content`} className="mt-6 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-7">
+    <form action={submit} aria-label={`${editableContentSections[section]} content`} className="mt-6 rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-7">
       <h2 className="text-xl font-semibold">{editableContentSections[section]}</h2>
       <fieldset disabled={uploading || saving} className="mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
         <legend className="sr-only">Editable fields</legend>
@@ -57,7 +57,7 @@ export default function SiteCopyEditor({ section, fields, values, projects = [] 
               {kind === "image" && (
                 <div className="grid justify-items-start gap-3">
                   {value && isSiteMedia(value) && <Image unoptimized src={value} alt="Current image" width={480} height={180}
-                    className="h-24 w-auto max-w-full rounded-lg border border-border-soft object-contain" />}
+                    className="h-24 w-auto max-w-full rounded-[5px] border border-border-soft object-contain" />}
                   <ImageUpload label={`Upload ${label.toLowerCase()}`} onUpload={edit} onPendingChange={setUploading} />
                 </div>
               )}
@@ -66,9 +66,9 @@ export default function SiteCopyEditor({ section, fields, values, projects = [] 
         })}
       </fieldset>
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-        <button type="submit" className={primaryClass} disabled={saving || uploading || !dirty}>{saving ? "Saving…" : "Save content"}</button>
+        <button type="submit" data-shortcut-save="" className={primaryClass} disabled={saving || uploading || !dirty}>{saving ? "Saving…" : "Save content"}</button>
         {state.saved && !dirty && <span role="status" className="text-sm font-medium text-accent-text">Content saved.</span>}
-        {state.error && <p role="alert" className="text-sm text-text">{state.error}</p>}
+        {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       </div>
     </form>
   );

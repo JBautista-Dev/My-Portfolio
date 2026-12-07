@@ -15,7 +15,6 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
     href: project?.href ?? "",
     linkLabel: project?.thumb.replace(/^→\s*/, "") ?? "",
     tags: project?.tags.join(", ") ?? "",
-    sortOrder: String(project?.sort_order ?? 0),
     published: project?.published ?? false,
     contain: project?.contain ?? false,
   });
@@ -55,11 +54,6 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           <label className={labelClass}>
             Tags
             <input name="tags" maxLength={projectLimits.tags} value={fields.tags} onChange={(event) => change("tags", event.target.value)} className={inputClass} placeholder="HubSpot, JavaScript, CSS" />
-          </label>
-          <label className={labelClass}>
-            Display order
-            <input name="sortOrder" type="number" step={1} value={fields.sortOrder} onChange={(event) => change("sortOrder", event.target.value)} className={`${inputClass} max-w-32`} />
-            <span className="font-normal text-muted">Lower numbers appear first.</span>
           </label>
           <label className="flex items-center gap-2.5 text-sm font-medium">
             <input name="published" type="checkbox" checked={fields.published} onChange={(event) => change("published", event.target.checked)} className="size-4 accent-accent" />

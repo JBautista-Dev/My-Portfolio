@@ -125,7 +125,7 @@ export const contentDefaults: ContentField[] = [
   ["about.heading", "About me", "about", "Homepage heading"],
   [
     "about.intro",
-    "I'm a web developer specializing in HubSpot CMS and WordPress. I build and maintain sites for Maya's business units — working with HubL modules, HubDB schema design, and editor-friendly page templates that let content teams manage their own pages without touching code.\n\nI'm strongest on the CMS and front-end side (HTML, CSS, JavaScript), and I'm actively expanding into React, Next.js, and TypeScript through personal projects — including this portfolio, which I built with Next.js and Tailwind. I care about clean, maintainable code and building things that are genuinely easy to use.",
+    "I'm a web developer specializing in HubSpot CMS and WordPress. I build and maintain sites for Maya's business units — working with HubL modules, HubDB schema design, and editor-friendly page templates that let content teams manage their own pages without touching code.\n\nI'm strongest on the CMS and front-end side (HTML, CSS, JavaScript), and I'm actively expanding into React, Next.js, and TypeScript through personal projects — including this portfolio, which I built with Next.js and Tailwind. I also work with AI assistants like Claude and ChatGPT day to day, using them to plan features, debug, and speed up development while I review and own the final code. I care about clean, maintainable code and building things that are genuinely easy to use.",
     "about",
     "Intro text — leave a blank line between paragraphs",
     "textarea",
@@ -243,6 +243,16 @@ export const projectDefaults: Project[] = [
     logo: "/logo-block-dark.png",
     contain: true,
   },
+  {
+    title: "AI-Assisted Blog",
+    description:
+      "I built a blog into this site where the OpenAI API researches and drafts posts with cited sources. I review and edit each draft in a custom admin editor, and Supabase cron publishes it on schedule. The writing is AI-generated; the publishing system is mine.",
+    tags: ["Next.js", "OpenAI API", "Supabase"],
+    href: "https://www.bauworks.space/blog",
+    thumb: "→ bauworks.space/blog",
+    logo: "/logo-block-dark.png",
+    contain: true,
+  },
 ];
 
 export const skillDefaults: Skill[] = [
@@ -259,6 +269,8 @@ export const skillDefaults: Skill[] = [
   { name: "React", category: "working" },
   { name: "Next.js", category: "working" },
   { name: "TypeScript", category: "working" },
+  { name: "Claude", category: "working" },
+  { name: "ChatGPT", category: "working" },
 ];
 
 export const marqueeDefaults: string[] = [

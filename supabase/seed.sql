@@ -29,7 +29,7 @@ $ status > available for work', 'hero', 'Terminal window content', 14),
   ('about.heading', 'About me', 'about', 'Homepage heading', 15),
   ('about.intro', 'I''m a web developer specializing in HubSpot CMS and WordPress. I build and maintain sites for Maya''s business units — working with HubL modules, HubDB schema design, and editor-friendly page templates that let content teams manage their own pages without touching code.
 
-I''m strongest on the CMS and front-end side (HTML, CSS, JavaScript), and I''m actively expanding into React, Next.js, and TypeScript through personal projects — including this portfolio, which I built with Next.js and Tailwind. I care about clean, maintainable code and building things that are genuinely easy to use.', 'about', 'Intro text — leave a blank line between paragraphs', 16),
+I''m strongest on the CMS and front-end side (HTML, CSS, JavaScript), and I''m actively expanding into React, Next.js, and TypeScript through personal projects — including this portfolio, which I built with Next.js and Tailwind. I also work with AI assistants like Claude and ChatGPT day to day, using them to plan features, debug, and speed up development while I review and own the final code. I care about clean, maintainable code and building things that are genuinely easy to use.', 'about', 'Intro text — leave a blank line between paragraphs', 16),
   ('about.page_heading', 'Hello! I''m Joshua', 'about', 'About page heading', 17),
   ('about.page_intro', '', 'about', 'About page biography (optional)', 18),
   ('about.page_image', '/assets/wall.jpg', 'about', 'About page image', 19),
@@ -91,7 +91,8 @@ insert into public.projects (sort_order, title, description, tags, href, thumb, 
   (2, 'Maya', 'I build reusable HubSpot modules and maintain HubDB content across Maya’s main site, Maya Center, and Maya Business.', array['HubSpot','HubDB','HubL'], 'https://www.maya.ph/', '→ maya.ph', '/Mayalogo.png', false),
   (3, 'Maya Bank', 'I deploy WordPress releases for Maya Bank, update customer-facing pages, and coordinate fixes across the site.', array['WordPress','PHP','HubDB'], 'https://www.mayabank.ph/', '→ mayabank.ph', '/Maya-Bank-logo.jpg', false),
   (4, 'Grab Website Content Updates', 'I publish and maintain pages and posts for Grab Philippines using its existing WordPress templates.', array['WordPress'], 'https://www.grab.com/ph/', '→ grab.com/ph', '/Grab-logo.png', false),
-  (5, 'Portfolio Website', 'I built this portfolio with Next.js and connected it to Supabase so I can edit projects, skills, and site copy without redeploying.', array['Next.js','TypeScript','Tailwind CSS'], 'https://github.com/JBautista-Dev/My-Portfolio', '→ portfolio', '/logo-block-dark.png', true);
+  (5, 'Portfolio Website', 'I built this portfolio with Next.js and connected it to Supabase so I can edit projects, skills, and site copy without redeploying.', array['Next.js','TypeScript','Tailwind CSS'], 'https://github.com/JBautista-Dev/My-Portfolio', '→ portfolio', '/logo-block-dark.png', true),
+  (6, 'AI-Assisted Blog', 'I built a blog into this site where the OpenAI API researches and drafts posts with cited sources. I review and edit each draft in a custom admin editor, and Supabase cron publishes it on schedule. The writing is AI-generated; the publishing system is mine.', array['Next.js','OpenAI API','Supabase'], 'https://www.bauworks.space/blog', '→ bauworks.space/blog', '/logo-block-dark.png', true);
 
 delete from public.skills;
 insert into public.skills (name, category, sort_order) values
@@ -107,7 +108,9 @@ insert into public.skills (name, category, sort_order) values
   ('Tailwind CSS', 'working', 10),
   ('React', 'working', 11),
   ('Next.js', 'working', 12),
-  ('TypeScript', 'working', 13);
+  ('TypeScript', 'working', 13),
+  ('Claude', 'working', 14),
+  ('ChatGPT', 'working', 15);
 
 delete from public.marquee_items;
 insert into public.marquee_items (label, sort_order) values

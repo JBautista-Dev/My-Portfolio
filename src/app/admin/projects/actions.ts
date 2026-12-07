@@ -40,12 +40,10 @@ export async function saveProject(id: string | null, version: string, _state: Fo
   const thumbnail = text(form, "thumbnail") || null;
   const imageFit = text(form, "imageFit") || undefined;
   const imagePosition = text(form, "imagePosition") || undefined;
-  const sortOrder = Number(text(form, "sortOrder"));
   if (!title || title.length > projectLimits.title) return { error: "Enter a project title up to 140 characters." };
   if (!description || description.length > projectLimits.description) return { error: "Enter a project description up to 5,000 characters." };
   if (!validProjectLink(href)) return { error: "Enter a project link beginning with https:// or http://." };
   if (thumb.length > projectLimits.linkLabel || tagInput.length > projectLimits.tags) return { error: "Shorten the link label or tags." };
-  if (!Number.isInteger(sortOrder) || sortOrder < -2147483648 || sortOrder > 2147483647) return { error: "Enter a whole number for display order." };
   if (imageFit !== undefined && !isProjectImageFit(imageFit)) return { error: "Choose a valid fit for the featured image." };
   if (imagePosition !== undefined && !isProjectImagePosition(imagePosition)) return { error: "Choose a valid position for the featured image." };
 
@@ -64,16 +62,24 @@ export async function saveProject(id: string | null, version: string, _state: Fo
   }
 
   const changes = {
-    title, description, href, thumb, logo, thumbnail, sort_order: sortOrder,
+    title, description, href, thumb, logo, thumbnail,
     tags: [...new Set(tagInput.split(",").map((tag) => tag.trim()).filter(Boolean))],
     contain: form.has("contain"),
     published: form.has("published"),
   };
 
+  // New projects go to the end of the list; the list page sets the order after that.
+  let sortOrder = 0;
+  if (!id) {
+    const last = await client.from("projects").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle<{ sort_order: number }>();
+    if (last.error) return { error: "The project could not be saved. Check the database setup or try again." };
+    sortOrder = (last.data?.sort_order ?? -1) + 1;
+  }
+
   function writeProject(values: typeof changes & ImageSettings) {
     const query = id
       ? client.from("projects").update(values).eq("id", id).eq("updated_at", version)
-      : client.from("projects").upsert({ ...values, creation_id: version }, { onConflict: "creation_id", ignoreDuplicates: true });
+      : client.from("projects").upsert({ ...values, sort_order: sortOrder, creation_id: version }, { onConflict: "creation_id", ignoreDuplicates: true });
     return query.select("id").maybeSingle<{ id: number }>();
   }
   const settings: ImageSettings = {
@@ -103,4 +109,31 @@ export async function saveProject(id: string | null, version: string, _state: Fo
   revalidatePath("/");
   revalidatePath("/admin/projects");
   redirect(`/admin/projects/${data.id}?saved=1`);
+}
+
+export async function reorderProjects(ids: number[]): Promise<FormState> {
+  const admin = await getBlogAdmin();
+  if (admin.state !== "admin") return { error: "Sign in as a portfolio admin to reorder projects." };
+  if (!Array.isArray(ids) || !ids.every((id) => Number.isSafeInteger(id) && id > 0) || new Set(ids).size !== ids.length) {
+    return { error: "The new order could not be read. Reload and try again." };
+  }
+
+  const { client } = admin;
+  const { data: saved, error } = await client.from("projects").select("id, sort_order").returns<{ id: number; sort_order: number }[]>();
+  if (error) return { error: "The order could not be saved. Try again." };
+  if (saved.length !== ids.length || !saved.every((project) => ids.includes(project.id))) {
+    return { error: "Projects changed while you were sorting them. Reload before reordering again." };
+  }
+
+  const current = new Map(saved.map((project) => [project.id, project.sort_order]));
+  const results = await Promise.all(ids
+    .map((id, index) => ({ id, index }))
+    .filter(({ id, index }) => current.get(id) !== index)
+    .map(({ id, index }) => client.from("projects").update({ sort_order: index }).eq("id", id)));
+  if (results.some((result) => result.error)) return { error: "The order could not be saved. Try again." };
+
+  updateTag("content");
+  revalidatePath("/");
+  revalidatePath("/admin/projects");
+  return {};
 }

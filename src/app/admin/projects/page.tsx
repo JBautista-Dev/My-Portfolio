@@ -3,8 +3,7 @@ import { PlusIcon } from "@heroicons/react/24/outline";
 import { requireBlogAdmin } from "@/lib/admin-auth";
 import { primaryClass } from "../controls";
 import ProjectNavigation from "./ProjectNavigation";
-
-type ProjectListItem = { id: number; title: string; published: boolean };
+import ProjectOrderList, { type ProjectListItem } from "./ProjectOrderList";
 
 export default async function ProjectAdminPage() {
   const client = await requireBlogAdmin();
@@ -22,16 +21,7 @@ export default async function ProjectAdminPage() {
         {error && <p role="alert" className="px-5 py-7 text-muted sm:px-7">Projects could not be loaded. Verify the Supabase setup.</p>}
         {projects?.length === 0 && <p className="px-5 py-7 text-muted sm:px-7">No projects yet.</p>}
         {Boolean(projects?.length) && (
-          <ul className="divide-y divide-border">
-            {projects?.map((project) => (
-              <li key={project.id}>
-                <Link href={`/admin/projects/${project.id}`} prefetch={false} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4 hover:bg-surface-soft focus-visible:outline-offset-[-4px] sm:px-7">
-                  <span className="break-words font-semibold">{project.title}</span>
-                  <span className={`text-sm ${project.published ? "text-accent-text" : "text-muted"}`}>{project.published ? "Published" : "Hidden"}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ProjectOrderList key={projects?.map((project) => project.id).sort((a, b) => a - b).join()} projects={projects ?? []} />
         )}
       </section>
     </>

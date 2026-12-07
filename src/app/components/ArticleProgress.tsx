@@ -48,7 +48,7 @@ function TocTrack({ toc, activeIndex, sectionProgress, className = "" }: {
     const element = list.current;
     if (!element) return;
     const measure = () => setLayout({
-      dots: Array.from(element.children, (item) => (item as HTMLElement).offsetTop + DOT_OFFSET),
+      dots: Array.from(element.querySelectorAll<HTMLElement>(":scope > li"), (item) => item.offsetTop + DOT_OFFSET),
       end: element.offsetHeight,
     });
     measure();
@@ -68,14 +68,14 @@ function TocTrack({ toc, activeIndex, sectionProgress, className = "" }: {
 
   return (
     <ol ref={list} className={`relative ${className}`}>
-      <span aria-hidden="true" className="absolute top-0 bottom-0 left-[5px] w-px bg-border" />
-      <span aria-hidden="true" className="absolute top-0 left-[5px] w-px bg-accent" style={{ height: `${fill}px` }} />
+      <span aria-hidden="true" className="absolute top-0 bottom-0 left-1 w-0.5 rounded-full bg-border-strong" />
+      <span aria-hidden="true" className="absolute top-0 left-1 w-0.5 rounded-full bg-accent" style={{ height: `${fill}px` }} />
       {toc.map((entry, i) => {
         const reached = i <= activeIndex;
         return (
           <li key={entry.id} className="relative">
             <span aria-hidden="true"
-              className={`absolute top-[9px] left-[2px] size-[7px] rounded-full border ${reached ? "border-accent bg-accent" : "border-border-strong bg-bg"} ${i === activeIndex ? "ring-2 ring-accent/30" : ""}`} />
+              className={`absolute top-[8.5px] left-[0.5px] size-[9px] rounded-full ${reached ? "bg-accent" : "bg-border-strong"} ${i === activeIndex ? "ring-[3px] ring-accent/30" : ""}`} />
             <a href={`#${entry.id}`} aria-current={i === activeIndex ? "location" : undefined}
               className={`block py-1 pr-2 leading-snug transition-colors hover:text-text aria-[current=location]:text-text ${reached ? "text-muted" : "text-dim"} ${entry.level === 3 ? "pl-8" : "pl-5"}`}>
               {entry.text}

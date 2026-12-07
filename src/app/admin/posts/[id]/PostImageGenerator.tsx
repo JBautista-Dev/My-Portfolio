@@ -118,9 +118,9 @@ export default function PostImageGenerator({ title, disabled, articleTooLong, on
           </div>
           {batch.images.map((image) => (
             <section key={image.index} aria-label={`${batch.placement === "banner" ? "Banner option" : "Article image"} ${image.index + 1}`}
-              className="grid justify-items-start gap-3 rounded-lg border border-border-soft p-3">
+              className="grid justify-items-start gap-3 rounded-[5px] border border-border p-3">
               <Image unoptimized src={image.preview} alt={batch.description} width={1536} height={batch.placement === "banner" ? 864 : 1024}
-                className="h-auto w-full max-w-md rounded-md" />
+                className="h-auto w-full max-w-md rounded-[4px]" />
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={primaryClass} disabled={batch.placement === "content" && articleTooLong} onClick={() => void saveImage(image, true)}>
                   {batch.placement === "banner" ? "Save as banner" : "Save and insert"}

@@ -14,9 +14,9 @@ export default async function ProjectAdminPage() {
   return (
     <>
       <ProjectNavigation active="projects" />
-      <section aria-labelledby="projects-title" className="mt-10 overflow-hidden rounded-2xl border border-border-soft bg-panel-a">
+      <section aria-labelledby="projects-title" className="mt-10 overflow-hidden rounded-[6px] border border-border bg-panel-a">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-7">
-          <h2 id="projects-title" className="text-xl font-semibold">Selected work</h2>
+          <h2 id="projects-title" className="text-[15px] font-semibold">Selected work</h2>
           <Link href="/admin/projects/new" prefetch={false} className={primaryClass}><PlusIcon aria-hidden="true" className="size-4" /> New project</Link>
         </div>
         {error && <p role="alert" className="px-5 py-7 text-muted sm:px-7">Projects could not be loaded. Verify the Supabase setup.</p>}

@@ -39,15 +39,15 @@ export default function SiteCollectionEditor({ collection, rows, expected }: {
   }
 
   return (
-    <form action={submit} aria-label={config.title} className="mt-6 rounded-2xl border border-border-soft bg-panel-a p-5 sm:p-7">
-      <h2 className="text-xl font-semibold">{config.title}</h2>
+    <form action={submit} aria-label={config.title} className="mt-6 rounded-[6px] border border-border bg-panel-a p-5 sm:p-7">
+      <h2 className="text-[15px] font-semibold">{config.title}</h2>
       <input type="hidden" name="expected" value={JSON.stringify(draft?.expected ?? expected)} />
       <input type="hidden" name="entries" value={JSON.stringify(fields)} />
       <fieldset disabled={saving} className="mt-4 min-w-0">
         <legend className="sr-only">Items in display order</legend>
         <ul className="grid gap-3">
           {fields.map((row, index) => (
-            <li key={row.rowKey} className="grid gap-3 rounded-xl border border-border-soft p-3 sm:p-4">
+            <li key={row.rowKey} className="grid gap-3 rounded-[6px] border border-border p-3 sm:p-4">
               <div className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
                 <label className={labelClass}>
                   {config.label}
@@ -75,7 +75,7 @@ export default function SiteCollectionEditor({ collection, rows, expected }: {
             onClick={() => changeRows([...fields, { id: null, rowKey: crypto.randomUUID(), category: "core" }])}>Add item</button>
           <button type="submit" className={primaryClass} disabled={draft === null}>{saving ? "Saving…" : "Save list"}</button>
           {state.saved && draft === null && <span role="status" className="text-sm font-medium text-accent-text">List saved.</span>}
-          {state.error && <p role="alert" className="text-sm text-text">{state.error}</p>}
+          {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
         </div>
       </fieldset>
     </form>

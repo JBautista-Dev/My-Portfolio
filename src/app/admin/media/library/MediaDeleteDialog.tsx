@@ -71,18 +71,18 @@ export default function MediaDeleteDialog({ image, onClose, onDeleted }: {
     <dialog ref={dialog} aria-labelledby={heading} onCancel={(event) => {
       event.preventDefault();
       if (!deleting) cancel();
-    }} className="m-auto max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl overflow-auto rounded-2xl border border-border-soft bg-panel-a p-5 text-text backdrop:bg-black/65 sm:p-6">
-      <h2 id={heading} className="text-xl font-semibold">Delete this image?</h2>
+    }} className="m-auto max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl overflow-auto rounded-[6px] border border-border bg-panel-a p-5 text-text backdrop:bg-black/65 sm:p-6">
+      <h2 id={heading} className="text-[15px] font-semibold">Delete this image?</h2>
       <p className="mt-2 text-sm text-muted">This permanently removes the file from Media.</p>
       <Image unoptimized src={image.url} alt="Image selected for deletion" width={320} height={160}
-        className="mt-4 h-36 w-full rounded-lg border border-border-soft bg-bg object-contain" />
+        className="mt-4 h-36 w-full rounded-[5px] border border-border bg-bg object-contain" />
 
       {!review && !error && <p role="status" className="mt-4 text-sm text-muted">Checking where this image is used…</p>}
-      {error && <p role="alert" className="mt-4 text-sm font-medium text-text">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-medium text-danger">{error}</p>}
       {review && (review.usages.length > 0 ? (
         <div className="mt-4 space-y-2 text-sm">
           <p className="font-medium">Deleting this file can break images or links in these locations.</p>
-          <ul className="max-h-52 divide-y divide-border-soft overflow-auto rounded-lg border border-border-soft">
+          <ul className="max-h-52 divide-y divide-border-soft overflow-auto rounded-[5px] border border-border">
             {review.usages.map(({ id, title, detail, href }) => (
               <li key={id} className="px-3 py-2.5">
                 <a href={href} target="_blank" rel="noreferrer" className="font-medium underline decoration-border-strong underline-offset-2 hover:text-accent-text">{title}</a>
@@ -99,7 +99,7 @@ export default function MediaDeleteDialog({ image, onClose, onDeleted }: {
           setError("");
           setRetry((value) => value + 1);
         }}>Check again</button>}
-        {review && <button type="button" className={`${buttonClass} border-red-500/60 hover:bg-red-500/10`}
+        {review && <button type="button" className={`${buttonClass} border-danger text-danger hover:bg-surface-soft`}
           disabled={deleting} onClick={() => void removeImage()}>
           {deleting ? "Deleting…" : review.usages.length > 0 ? "Delete anyway" : "Delete image"}
         </button>}

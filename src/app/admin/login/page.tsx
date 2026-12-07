@@ -20,13 +20,19 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
   const googleMessage = google && Object.hasOwn(googleMessages, google) ? googleMessages[google as keyof typeof googleMessages] : null;
 
   return (
-    <section className="mx-auto mt-8 max-w-md rounded-2xl border border-border-soft bg-panel-a p-6 sm:mt-12 sm:p-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Portfolio admin</h1>
+    <section className="mx-auto mt-8 max-w-md rounded-[6px] border border-border bg-panel-a p-6 sm:mt-16 sm:p-8">
+      <p className="flex items-center text-[22px] leading-none select-none" aria-hidden="true">
+        <span className="font-bold text-text">bau</span>
+        <span className="mx-[3px] inline-block h-[18px] w-[11px] rounded-[4px] bg-accent" />
+        <span className="text-dim">works</span>
+        <span className="ml-2.5 font-mono text-[11px] text-dim">Admin</span>
+      </p>
+      <h1 className="mt-6 text-xl font-semibold tracking-[-0.01em]">Sign in to the portfolio admin</h1>
       {(state === "signed-out" || state === "expired") && (
         <>
-          <p className="mt-2 text-muted">Sign in to manage your projects and blog posts.</p>
+          <p className="mt-1.5 text-muted">Manage projects, blog posts and site copy.</p>
           {(state === "expired" || expired === "1") && <p role="status" className="mt-4 text-sm font-medium text-text">Your admin session expired. Sign in again to continue.</p>}
-          {googleAdminEnabled && googleMessage && <p role="alert" className="mt-4 text-sm font-medium text-text">{googleMessage}</p>}
+          {googleAdminEnabled && googleMessage && <p role="alert" className="mt-4 rounded-[4px] border border-danger px-3 py-2 text-sm text-danger">{googleMessage}</p>}
           <LoginForm googleEnabled={googleAdminEnabled} />
         </>
       )}

@@ -18,27 +18,30 @@ export default async function AdminPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Portfolio admin</h1>
-        <Link href="/blog" className={buttonClass}>View blog</Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs text-dim">/admin</p>
+          <h1 className="text-[22px] font-semibold tracking-[-0.01em]">Posts</h1>
+        </div>
+        <Link href="/blog" className={buttonClass}>View blog ↗</Link>
       </div>
 
-      <section aria-labelledby="posts-title" className="mt-6 overflow-hidden rounded-2xl border border-border-soft bg-panel-a sm:mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-7 sm:py-4">
-          <h2 id="posts-title" className="text-xl font-semibold">Posts{posts && <span className="ml-2 font-mono text-sm font-normal text-muted">{posts.length}</span>}</h2>
-          <Link href="/admin/posts/new" prefetch={false} className={primaryClass}><PlusIcon aria-hidden="true" className="size-4" /> New post</Link>
+      <section aria-labelledby="posts-title" className="mt-6 overflow-hidden rounded-[6px] border border-border bg-panel-a">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+          <h2 id="posts-title" className="text-sm font-semibold">All posts{posts && <span className="ml-2 font-mono text-xs font-normal text-dim">{posts.length}</span>}</h2>
+          <Link href="/admin/posts/new" prefetch={false} className={primaryClass}><PlusIcon aria-hidden="true" className="size-4" /> Create post</Link>
         </div>
-        {error && <p role="alert" className="px-5 py-7 text-muted sm:px-7">Posts could not be loaded. Refresh the page to try again.</p>}
-        {posts?.length === 0 && <p className="px-5 py-7 text-muted sm:px-7">Create your first post to start the blog.</p>}
+        {error && <p role="alert" className="px-4 py-6 text-muted">Posts could not be loaded. Refresh the page to try again.</p>}
+        {posts?.length === 0 && <p className="px-4 py-6 text-muted">You haven’t written any posts yet. Use Create post to start the blog.</p>}
         {Boolean(posts?.length) && (
           <ul className="divide-y divide-border">
             {posts?.map((post) => (
               <li key={post.id}>
-                <Link href={`/admin/posts/${post.id}`} prefetch={false} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-surface-soft focus-visible:outline-offset-[-4px] sm:grid-cols-[minmax(0,1fr)_minmax(0,23rem)_auto] sm:px-7 sm:py-4">
-                  <span className="min-w-0 font-semibold text-text [overflow-wrap:anywhere]">{post.title}</span>
+                <Link href={`/admin/posts/${post.id}`} prefetch={false} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 transition-colors hover:bg-surface-soft focus-visible:outline-offset-[-4px] sm:min-h-9 sm:grid-cols-[minmax(0,1fr)_minmax(0,18rem)_auto] sm:py-1.5">
+                  <span className="min-w-0 text-text [overflow-wrap:anywhere]">{post.title}</span>
                   <span className="col-start-1 row-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-start-2 sm:row-start-1">
-                    <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${postStatusPillClass[post.status]}`}>{postStatusLabels[post.status]}</span>
-                    <time className="text-xs text-muted sm:text-sm" dateTime={post.scheduled_at ?? post.published_at ?? post.updated_at}>
+                    <span className={`inline-flex h-5 items-center rounded-[4px] border px-1.5 font-mono text-[11.5px] ${postStatusPillClass[post.status]}`}>{postStatusLabels[post.status]}</span>
+                    <time className="font-mono text-xs text-dim" dateTime={post.scheduled_at ?? post.published_at ?? post.updated_at}>
                       {formatPostDateTime(post.scheduled_at ?? post.published_at ?? post.updated_at)} PHT
                     </time>
                   </span>
@@ -50,10 +53,10 @@ export default async function AdminPage() {
         )}
       </section>
 
-      <div className="mt-6 divide-y divide-border rounded-2xl border border-border-soft bg-panel-a sm:mt-8">
-        <BlogVisibilitySwitch setting="menu" label="Show Blog in menu" description="Show the Blog link on the public site."
+      <div className="mt-6 divide-y divide-border rounded-[6px] border border-border bg-panel-a">
+        <BlogVisibilitySwitch setting="menu" label="Show the Blog link in the header menu" description="Show the Blog link on the public site."
           visible={settings.get(blogVisibilityKeys.menu) ?? null} unavailable={Boolean(visibility.error)} />
-        <BlogVisibilitySwitch setting="redirect" label="Redirect hidden blog to home" description="Send visitors home from blog URLs while Blog is hidden from the menu."
+        <BlogVisibilitySwitch setting="redirect" label="Redirect /blog to home when the blog is hidden" description="Send visitors home from blog URLs while Blog is hidden from the menu."
           visible={settings.get(blogVisibilityKeys.redirect) ?? null} unavailable={Boolean(visibility.error)} />
       </div>
     </>

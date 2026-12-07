@@ -14,7 +14,7 @@ export default function SetupCodeForm() {
         <input name="setupCode" type="password" autoComplete="one-time-code" autoCapitalize="none"
           spellCheck={false} required maxLength={32} className={inputClass} />
       </label>
-      {state.error && <p role="alert" className="text-sm font-medium text-text">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm font-medium text-danger">{state.error}</p>}
       <button type="submit" disabled={pending} className={primaryClass}>{pending ? "Checking code…" : "Activate admin access"}</button>
     </form>
   );

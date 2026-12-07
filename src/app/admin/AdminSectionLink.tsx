@@ -17,7 +17,7 @@ export default function AdminSectionLink({ href, active, children }: { href: str
       onMouseLeave={() => setHovered(false)}
       onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
       onBlur={() => setFocused(false)}
-      className={`relative rounded-lg px-3 py-2 text-sm font-semibold ${active ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}
+      className={`relative rounded-[5px] px-3 py-2 text-sm font-semibold ${active ? "bg-surface-soft text-accent-text" : "text-muted hover:text-text"}`}
     >
       {children}
       <AdminLinkStatus />

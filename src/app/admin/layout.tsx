@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await getBlogAdmin();
   return (
-    <>
+    <div className="min-h-dvh text-sm lg:flex">
       {admin.state === "admin" && <AdminNavigation remainingMs={admin.remainingMs} />}
-      <main className="mx-auto min-h-[80vh] max-w-6xl px-4 pb-20 pt-6 sm:px-6 sm:pt-12">{children}</main>
-    </>
+      <main className="mx-auto w-full max-w-[1120px] min-w-0 px-4 pt-6 pb-20 sm:px-8 sm:pt-8">{children}</main>
+    </div>
   );
 }

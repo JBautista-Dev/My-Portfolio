@@ -73,8 +73,8 @@ export default function AdminSessionTimer({ initialRemainingMs }: { initialRemai
 
   const countdown = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   return (
-    <div className="text-xs tabular-nums text-muted">
-      <span role="timer" className={seconds <= 60 ? "font-semibold text-text" : undefined}>Idle sign-out in {countdown}</span>
+    <div className="text-xs tabular-nums text-dim">
+      <span role="timer" aria-label={`Idle sign-out in ${countdown}`} className={seconds <= 60 ? "font-medium text-warning" : undefined}>session {countdown}</span>
       <span role="status" className="sr-only">{seconds > 0 && seconds <= 60 ? "You’ll be signed out soon. Keep working to stay signed in." : ""}</span>
     </div>
   );

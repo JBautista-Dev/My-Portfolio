@@ -1,8 +1,20 @@
-"use client";
-import { useReveal } from "./useReveal";
 import SocialLinks from "./SocialLinks";
 import { toParagraphs } from "@/lib/paragraphs";
 import type { Content, LinkItem } from "@/lib/types";
+
+function SkillGroup({ heading, note, skills }: { heading: string; note: string; skills: string[] }) {
+  return (
+    <div>
+      <h3 className="text-base font-semibold">{heading}</h3>
+      {note && <p className="font-mono text-[13px] text-dim">{"// "}{note}</p>}
+      <ul className="mt-3 grid grid-cols-2 border-t border-border font-mono text-sm">
+        {skills.map((skill) => (
+          <li key={skill} className="border-b border-border py-2.5">{skill}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function AboutClient({
   content,
@@ -15,82 +27,28 @@ export default function AboutClient({
   workingSkills: string[];
   socialLinks: LinkItem[];
 }) {
-  const { ref, visible } = useReveal<HTMLDivElement>();
-
   return (
-    <section id="about" className="px-6 py-24">
-      <div className="mx-auto max-w-[1240px]">
-        <div
-          ref={ref}
-          className={`reveal ${visible ? "is-visible" : ""} grid gap-12 md:grid-cols-2`}
-        >
-          <h2
-            className="font-grotesk font-bold leading-[1.05] tracking-[-0.02em]"
-            style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)" }}
-          >
+    <section id="about" aria-labelledby="about-title" className="px-4 sm:px-8">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap gap-14 border-t border-border py-16 md:py-22">
+        <div className="min-w-0 flex-[6_1_440px]">
+          <p className="font-mono text-[13px] text-dim">02 / about</p>
+          <h2 id="about-title" className="mt-3 mb-7 text-[clamp(2.25rem,4.5vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
             {content["about.heading"]}
           </h2>
-
-          <div>
+          <div className="max-w-[36em] text-muted">
             {toParagraphs(content["about.intro"]).map((text, i) => (
-              <p
-                key={i}
-                className={
-                  i === 0
-                    ? "text-[1.15rem] leading-[1.7] text-muted"
-                    : "mt-5 text-[1.05rem] leading-[1.7] text-dim"
-                }
-              >
-                {text}
-              </p>
+              <p key={i} className={i ? "mt-4" : ""}>{text}</p>
             ))}
-            <SocialLinks links={socialLinks} />
           </div>
+          <SocialLinks links={socialLinks} />
         </div>
 
-        {coreSkills.length > 0 && <div className="mt-16">
-          <div className="flex items-baseline gap-3">
-            <h3 className="font-mono text-[12px] uppercase tracking-[0.2em] text-dim">
-              {content["about.core_heading"]}
-            </h3>
-            <span className="font-mono text-xs text-faint">
-              {content["about.core_note"]}
-            </span>
+        {(coreSkills.length > 0 || workingSkills.length > 0) && (
+          <div className="flex min-w-0 flex-[4_1_320px] flex-col gap-9">
+            {coreSkills.length > 0 && <SkillGroup heading={content["about.core_heading"]} note={content["about.core_note"]} skills={coreSkills} />}
+            {workingSkills.length > 0 && <SkillGroup heading={content["about.working_heading"]} note={content["about.working_note"]} skills={workingSkills} />}
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {coreSkills.map((skill) => (
-              <span
-                key={skill}
-                className="group flex items-center gap-2 rounded-full border border-border-soft px-4 py-2 font-mono text-[12px] text-muted transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>}
-
-        {workingSkills.length > 0 && <div className="mt-10">
-          <div className="flex items-baseline gap-3">
-            <h3 className="font-mono text-[12px] uppercase tracking-[0.2em] text-dim">
-              {content["about.working_heading"]}
-            </h3>
-            <span className="font-mono text-xs text-faint">
-              {content["about.working_note"]}
-            </span>
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {workingSkills.map((skill) => (
-              <span
-                key={skill}
-                className="group flex items-center gap-2 rounded-full border border-border-soft px-4 py-2 font-mono text-[12px] text-dim transition-colors hover:border-[var(--accent-text)] hover:text-[var(--accent-text)]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-accent opacity-50" />
-                {skill}
-              </span>
-            ))}
-          </div>
-        </div>}
+        )}
       </div>
     </section>
   );

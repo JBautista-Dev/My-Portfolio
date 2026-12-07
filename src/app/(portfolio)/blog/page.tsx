@@ -16,7 +16,7 @@ export default async function BlogPage() {
   const [posts, { content }] = await Promise.all([listPublishedPosts(), getSiteData()]);
 
   return (
-    <main className="mx-auto min-h-[80vh] max-w-5xl px-6 pb-24 pt-32 sm:pt-40">
+    <main id="main" className="mx-auto min-h-[80vh] max-w-5xl px-6 pb-24 pt-32 sm:pt-40">
       <h1 className="text-6xl font-bold tracking-[-0.06em] sm:text-8xl">{content["blog.heading"]}<span className="text-accent-text">.</span></h1>
       <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">{content["blog.intro"]}</p>
 

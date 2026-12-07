@@ -11,7 +11,7 @@ export const revalidate = 3600;
 
 export default function Home() {
   return (
-    <main>
+    <main id="main">
       <ParallaxHero />
       <Projects />
       <Marquee />

@@ -33,7 +33,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post && !unavailable) notFound();
 
   return (
-    <main className="mx-auto min-h-[80vh] max-w-3xl px-6 pb-24 pt-28 sm:pt-36">
+    <main id="main" className="mx-auto min-h-[80vh] max-w-3xl px-6 pb-24 pt-28 sm:pt-36">
       <Link href="/blog" className="text-sm font-semibold text-accent-text hover:underline">{content["blog.all_posts"]}</Link>
       {post ? (
         <article className="mt-7 [overflow-wrap:anywhere]">

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ARTICLE_BODY_ID, ArticleToc, ReadingProgressBar } from "@/app/components/ArticleProgress";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
-import { getToc, readingMinutes, type TocEntry } from "@/lib/blog-headings";
+import { getToc, readingMinutes } from "@/lib/blog-headings";
 import { formatPostDate, isPostSlug } from "@/lib/blog-post";
 import { blogRedirectsHome, getPublishedPost } from "@/lib/blog-public";
 import { getSiteData } from "@/lib/content";
@@ -45,6 +46,7 @@ export default async function BlogPostPage({ params }: Props) {
       {allPosts}
       {post ? (
         <article className="[overflow-wrap:anywhere]">
+          <ReadingProgressBar />
           <header className="max-w-[760px] pt-8 pb-10 sm:pt-10">
             <p className="font-mono text-[13px] text-dim">
               <time dateTime={post.published_at}>{formatPostDate(post.published_at)}</time>
@@ -62,27 +64,14 @@ export default async function BlogPostPage({ params }: Props) {
           <div className={toc.length >= 3 ? "grid items-start gap-16 lg:grid-cols-[minmax(0,680px)_240px] lg:justify-between" : ""}>
             <div className="max-w-[680px] min-w-0">
               {/* Small screens: the contents sit above the article, collapsed. */}
-              {toc.length >= 3 && (
-                <details className="group mb-10 rounded-[6px] border border-border font-mono text-[13px] lg:hidden">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-muted [&::-webkit-details-marker]:hidden">
-                    On this page
-                    <span aria-hidden="true" className="text-dim transition-transform group-open:rotate-90">›</span>
-                  </summary>
-                  <TocList toc={toc} className="mx-4 mb-3" />
-                </details>
-              )}
-              <BlogMarkdown body={post.body} />
+              {toc.length >= 3 && <ArticleToc toc={toc} collapsible />}
+              <div id={ARTICLE_BODY_ID}><BlogMarkdown body={post.body} /></div>
               <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
                 {allPosts}
               </div>
             </div>
             {/* Wide screens: a sticky sidebar beside the article. */}
-            {toc.length >= 3 && (
-              <nav aria-label="On this page" className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto font-mono text-[13px] lg:block">
-                <p className="mb-2 text-dim">on this page</p>
-                <TocList toc={toc} />
-              </nav>
-            )}
+            {toc.length >= 3 && <ArticleToc toc={toc} />}
           </div>
         </article>
       ) : <h1 className="mt-8 text-3xl font-semibold tracking-tight">{content["blog.post_unavailable"]}</h1>}
@@ -90,16 +79,3 @@ export default async function BlogPostPage({ params }: Props) {
   );
 }
 
-function TocList({ toc, className = "" }: { toc: TocEntry[]; className?: string }) {
-  return (
-    <ol className={`border-l border-border ${className}`}>
-      {toc.map((entry) => (
-        <li key={entry.id}>
-          <a href={`#${entry.id}`} className={`-ml-px block border-l-2 border-transparent py-1 pr-2 leading-snug text-muted transition-colors hover:border-border-strong hover:text-text ${entry.level === 3 ? "pl-6" : "pl-3"}`}>
-            {entry.text}
-          </a>
-        </li>
-      ))}
-    </ol>
-  );
-}

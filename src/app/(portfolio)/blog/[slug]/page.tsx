@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
-import { getToc, readingMinutes } from "@/lib/blog-headings";
+import { getToc, readingMinutes, type TocEntry } from "@/lib/blog-headings";
 import { formatPostDate, isPostSlug } from "@/lib/blog-post";
 import { blogRedirectsHome, getPublishedPost } from "@/lib/blog-public";
 import { getSiteData } from "@/lib/content";
@@ -59,31 +59,47 @@ export default async function BlogPostPage({ params }: Props) {
                 loading="eager" className="aspect-[21/9] w-full rounded-[6px] border border-border object-cover max-sm:aspect-video" />
             </figure>
           )}
-          <div className="flex flex-wrap-reverse items-start gap-16">
-            <div className="max-w-[680px] min-w-0 flex-[1_1_560px]">
+          <div className={toc.length >= 3 ? "grid items-start gap-16 lg:grid-cols-[minmax(0,680px)_240px] lg:justify-between" : ""}>
+            <div className="max-w-[680px] min-w-0">
+              {/* Small screens: the contents sit above the article, collapsed. */}
+              {toc.length >= 3 && (
+                <details className="group mb-10 rounded-[6px] border border-border font-mono text-[13px] lg:hidden">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-muted [&::-webkit-details-marker]:hidden">
+                    On this page
+                    <span aria-hidden="true" className="text-dim transition-transform group-open:rotate-90">›</span>
+                  </summary>
+                  <TocList toc={toc} className="mx-4 mb-3" />
+                </details>
+              )}
               <BlogMarkdown body={post.body} />
               <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-border pt-6">
                 {allPosts}
               </div>
             </div>
+            {/* Wide screens: a sticky sidebar beside the article. */}
             {toc.length >= 3 && (
-              <nav aria-label="On this page" className="flex-[0_1_240px] font-mono text-[13px] lg:sticky lg:top-24">
-                <p className="mb-2.5 text-dim">on this page</p>
-                <ol className="border-l border-border">
-                  {toc.map((entry) => (
-                    <li key={entry.id}>
-                      <a href={`#${entry.id}`} className={`-ml-px block border-l-2 border-transparent py-1.5 pr-2 text-muted transition-colors hover:border-border-strong hover:text-text ${entry.level === 3 ? "pl-7" : "pl-3.5"}`}>
-                        {entry.text}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-6 text-dim"><kbd>t</kbd> toggle theme</p>
+              <nav aria-label="On this page" className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto font-mono text-[13px] lg:block">
+                <p className="mb-2 text-dim">on this page</p>
+                <TocList toc={toc} />
               </nav>
             )}
           </div>
         </article>
       ) : <h1 className="mt-8 text-3xl font-semibold tracking-tight">{content["blog.post_unavailable"]}</h1>}
     </main>
+  );
+}
+
+function TocList({ toc, className = "" }: { toc: TocEntry[]; className?: string }) {
+  return (
+    <ol className={`border-l border-border ${className}`}>
+      {toc.map((entry) => (
+        <li key={entry.id}>
+          <a href={`#${entry.id}`} className={`-ml-px block border-l-2 border-transparent py-1 pr-2 leading-snug text-muted transition-colors hover:border-border-strong hover:text-text ${entry.level === 3 ? "pl-6" : "pl-3"}`}>
+            {entry.text}
+          </a>
+        </li>
+      ))}
+    </ol>
   );
 }

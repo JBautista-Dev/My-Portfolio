@@ -92,7 +92,7 @@ insert into public.projects (sort_order, title, description, tags, href, thumb, 
   (3, 'Maya Bank', 'I deploy WordPress releases for Maya Bank, update customer-facing pages, and coordinate fixes across the site.', array['WordPress','PHP','HubDB'], 'https://www.mayabank.ph/', '→ mayabank.ph', '/Maya-Bank-logo.jpg', false),
   (4, 'Grab Website Content Updates', 'I publish and maintain pages and posts for Grab Philippines using its existing WordPress templates.', array['WordPress'], 'https://www.grab.com/ph/', '→ grab.com/ph', '/Grab-logo.png', false),
   (5, 'Portfolio Website', 'I built this portfolio with Next.js and connected it to Supabase so I can edit projects, skills, and site copy without redeploying.', array['Next.js','TypeScript','Tailwind CSS'], 'https://github.com/JBautista-Dev/My-Portfolio', '→ portfolio', '/logo-block-dark.png', true),
-  (6, 'AI-Assisted Blog', 'I built a publishing pipeline for this site’s blog. The OpenAI API drafts posts with cited sources, I edit them in a custom admin editor, and Supabase cron publishes them on schedule. AI writes the drafts; I built the system.', array['Next.js','OpenAI API','Supabase'], 'https://www.bauworks.space/blog', '→ bauworks.space/blog', '/logo-block-dark.png', true);
+  (6, 'AI-Assisted Blog', 'An ongoing experiment in AI drafting. I write posts myself or have the OpenAI API draft one from a topic I pick, with cited sources. I edit every post in a custom admin editor, and Supabase cron publishes the scheduled ones.', array['Next.js','OpenAI API','Supabase'], 'https://www.bauworks.space/blog', '→ bauworks.space/blog', '/logo-block-dark.png', true);
 
 delete from public.skills;
 insert into public.skills (name, category, sort_order) values

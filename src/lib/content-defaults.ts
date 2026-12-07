@@ -246,7 +246,7 @@ export const projectDefaults: Project[] = [
   {
     title: "AI-Assisted Blog",
     description:
-      "I built a blog into this site where the OpenAI API researches and drafts posts with cited sources. I review and edit each draft in a custom admin editor, and Supabase cron publishes it on schedule. The writing is AI-generated; the publishing system is mine.",
+      "I built a publishing pipeline for this site’s blog. The OpenAI API drafts posts with cited sources, I edit them in a custom admin editor, and Supabase cron publishes them on schedule. AI writes the drafts; I built the system.",
     tags: ["Next.js", "OpenAI API", "Supabase"],
     href: "https://www.bauworks.space/blog",
     thumb: "→ bauworks.space/blog",

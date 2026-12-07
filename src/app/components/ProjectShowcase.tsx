@@ -192,7 +192,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   }
 
   return (
-    <div className={`relative grid items-start gap-5 [overflow-anchor:none] ${choices.length ? "md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] md:gap-7" : ""}`}>
+    <div className={`relative grid items-start gap-6 [overflow-anchor:none] ${choices.length ? "md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] md:gap-10" : ""}`}>
       <div ref={flightHostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30" />
       <div id="project-preview" ref={previewRef} className={`min-w-0 scroll-mt-24 ${flight ? "[&_[data-project-card]]:opacity-0" : ""}`}>
         <ProjectRow project={activeProject} />
@@ -200,21 +200,21 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       {choices.length > 0 && (
         <>
           <span role="status" className="sr-only">Showing {activeProject.title}</span>
-          <ul ref={choicesRef} aria-label="Choose a project" className="grid min-w-0 gap-2.5">
+          <ul ref={choicesRef} aria-label="Choose a project" className="grid min-w-0 border-t border-border">
             {choices.map((project, index) => (
               <li key={projectKey(project)}>
                 <button type="button" aria-controls="project-preview"
                   onClick={(event) => selectProject(index, event.currentTarget, event.detail === 0)}
-                  className={`grid w-full min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border-soft bg-panel-a p-2 text-left transition-colors hover:border-border-strong hover:bg-surface-soft lg:grid-cols-[7.5rem_minmax(0,1fr)] lg:gap-4 ${flight?.returningKey === projectKey(project) ? "opacity-0" : ""}`}>
-                  <ProjectCover project={project} sizes="(min-width: 1024px) 120px, 88px" className="rounded-lg" />
-                  <span className="text-sm leading-snug font-semibold [overflow-wrap:anywhere] sm:text-base">{project.title}</span>
+                  className={`grid w-full min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-[4px] border-b border-border bg-bg px-2 py-3 text-left transition-colors hover:bg-surface-soft lg:grid-cols-[6.5rem_minmax(0,1fr)] lg:gap-4 ${flight?.returningKey === projectKey(project) ? "opacity-0" : ""}`}>
+                  <ProjectCover project={project} sizes="(min-width: 1024px) 120px, 88px" className="rounded-[4px] border border-border" />
+                  <span className="text-[15px] leading-snug font-semibold [overflow-wrap:anywhere] sm:text-base">{project.title}</span>
                 </button>
               </li>
             ))}
           </ul>
           {selection.showPreviewLink && (
-            <a href="#project-preview" className="justify-self-start text-sm font-semibold text-accent-text underline underline-offset-4 md:hidden">
-              View selected project
+            <a href="#project-preview" className="inline-flex min-h-11 items-center justify-self-start font-mono text-[13px] text-accent-text underline underline-offset-4 md:hidden">
+              ↑ View selected project
             </a>
           )}
         </>

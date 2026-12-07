@@ -13,8 +13,8 @@ export default function Home() {
   return (
     <main id="main">
       <ParallaxHero />
-      <Projects />
       <Marquee />
+      <Projects />
       <About />
       <Contact />
     </main>

@@ -58,7 +58,7 @@ export default function MayaDealsPreview({ content }: { content: Content }) {
   }
 
   return (
-    <fieldset ref={panel} className="case-preview grid min-w-0 content-center gap-y-4 border-0 p-4 sm:p-8">
+    <fieldset ref={panel} className="case-preview grid min-w-0 content-start gap-y-4 border-0 p-0">
       <legend className="sr-only">{content["work.preview_label"]}</legend>
       <div className="case-switch">
         {views.map((view, index) => (
@@ -76,7 +76,7 @@ export default function MayaDealsPreview({ content }: { content: Content }) {
         const mobilePoster = content[`work.${view}_mobile_poster`];
         return (
           <div key={view} data-view={view}
-            className="case-window relative mx-auto w-full overflow-hidden rounded-lg border border-black/20 bg-black shadow-lg">
+            className="case-window relative mx-auto w-full overflow-hidden rounded-[6px] border border-border bg-panel-b">
             {player?.view === view ? (
               <video ref={video} src={player.clip} poster={player.poster || undefined}
                 aria-label={`Scrolling preview. ${alt}`} tabIndex={0} muted playsInline loop controls className="block h-full w-full" />
@@ -88,13 +88,13 @@ export default function MayaDealsPreview({ content }: { content: Content }) {
                     width={2400} height={1470} className="block h-auto w-full" />
                 </picture>}
                 <button type="button" onClick={() => play(view)} aria-label={`Play ${label} preview`}
-                  className="case-play absolute inset-0 grid cursor-pointer place-items-center bg-black/15">
-                  <span className="case-play-glass" aria-hidden="true">
-                    <PlayIcon className="size-7 translate-x-px drop-shadow-sm sm:size-8" />
+                  className="case-play absolute inset-0 flex cursor-pointer items-end justify-start p-3 focus-visible:outline-offset-[-4px]">
+                  <span className="inline-flex min-h-10 items-center gap-2 rounded-[4px] border border-border-strong bg-bg px-3 font-mono text-[13px] text-text" aria-hidden="true">
+                    <PlayIcon className="size-3.5" /> Play preview
                   </span>
                 </button>
                 {failed === view && (
-                  <p role="alert" className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/80 p-2 text-center text-sm text-white">
+                  <p role="alert" className="pointer-events-none absolute inset-x-0 top-0 border-b border-border bg-bg p-2 text-center text-sm text-text">
                     {content["work.preview_error"]}
                   </p>
                 )}

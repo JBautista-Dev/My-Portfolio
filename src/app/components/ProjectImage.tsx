@@ -15,7 +15,7 @@ export function ProjectCover({ project, sizes, className }: { project: Project; 
       {cover ? (
         <ProjectImage key={cover} src={cover} sizes={sizes} className={projectImageClass(project.image_fit, project.image_position)} />
       ) : (
-        <span aria-hidden="true" className="font-grotesk text-2xl font-bold text-accent-text/50">{Array.from(project.title)[0]}</span>
+        <span aria-hidden="true" className="font-mono text-2xl text-dim">{Array.from(project.title)[0]}</span>
       )}
     </span>
   );

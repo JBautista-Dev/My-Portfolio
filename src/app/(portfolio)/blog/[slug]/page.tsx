@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ARTICLE_BODY_ID, ArticleToc, ReadingProgressBar } from "@/app/components/ArticleProgress";
+import { ARTICLE_BODY_ID, ArticleToc } from "@/app/components/ArticleProgress";
 import BlogMarkdown from "@/app/components/BlogMarkdown";
 import { getToc, readingMinutes } from "@/lib/blog-headings";
 import { formatPostDate, isPostSlug } from "@/lib/blog-post";
@@ -46,7 +46,6 @@ export default async function BlogPostPage({ params }: Props) {
       {allPosts}
       {post ? (
         <article className="[overflow-wrap:anywhere]">
-          <ReadingProgressBar />
           <header className="max-w-[760px] pt-8 pb-10 sm:pt-10">
             <p className="font-mono text-[13px] text-dim">
               <time dateTime={post.published_at}>{formatPostDate(post.published_at)}</time>

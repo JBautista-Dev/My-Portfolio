@@ -9,16 +9,6 @@ export const ARTICLE_BODY_ID = "article-body";
 // Dot centre: item top padding (4px) + half the first line (~9px).
 const DOT_OFFSET = 13;
 
-/** Thin bar pinned under the sticky header (68px) that fills as you read. */
-export function ReadingProgressBar() {
-  const { progress } = useReadingProgress(ARTICLE_BODY_ID);
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-[68px] z-40 h-0.5">
-      <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${progress})` }} />
-    </div>
-  );
-}
-
 function ProgressRing({ progress }: { progress: number }) {
   const r = 7;
   const c = 2 * Math.PI * r;
@@ -112,7 +102,7 @@ export function ArticleToc({ toc, collapsible = false }: { toc: TocEntry[]; coll
   }
 
   return (
-    <nav aria-label="On this page" className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto font-mono text-[13px] lg:block">
+    <nav aria-label="On this page" className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto font-mono text-[13px] [scrollbar-width:none] lg:block [&::-webkit-scrollbar]:hidden">
       <p className="mb-2 flex justify-between text-dim">
         <span>on this page</span>
         <span className="tabular-nums">{percent}</span>

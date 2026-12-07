@@ -216,6 +216,14 @@ kbd {
   color: var(--text);
 }
 
+/* Syntax colours (highlight.js classes, added at render time on the server). */
+[data-theme="dark"], :root { --hl-keyword: #c792ea; --hl-string: #e5b567; --hl-title: #7fb8e0; --hl-comment: #8a918c; }
+[data-theme="light"] { --hl-keyword: #7a3fb0; --hl-string: #8a5300; --hl-title: #1d5f99; --hl-comment: #646a66; }
+.code-block :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-selector-tag, .hljs-template-tag) { color: var(--hl-keyword); }
+.code-block :is(.hljs-string, .hljs-attr, .hljs-number, .hljs-regexp, .hljs-template-variable) { color: var(--hl-string); }
+.code-block :is(.hljs-title, .hljs-name, .hljs-function, .hljs-type, .hljs-variable, .hljs-property) { color: var(--hl-title); }
+.code-block :is(.hljs-comment, .hljs-meta, .hljs-doctag) { color: var(--hl-comment); font-style: italic; }
+
 /* ----------------------------------------------------------------------------
    Theme switch — the incoming theme is revealed by a circle expanding from
    the toggle button. Only the stacking order lives here; the clip-path itself

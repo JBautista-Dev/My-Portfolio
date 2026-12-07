@@ -12,34 +12,30 @@ export default async function AboutPage() {
   const image = content["about.page_image"];
 
   return (
-    <main id="main" className="min-h-screen flex items-center justify-center px-6 py-24 bg-bg">
-      <div className="max-w-4xl w-full flex flex-col md:flex-row gap-10 items-center">
-        <div className="flex-1">
-          <h1 className="mb-6 font-grotesk text-5xl font-bold tracking-[-0.02em] text-text">{content["about.page_heading"]}</h1>
-          {toParagraphs(content["about.page_intro"] || content["about.intro"]).map((text, i) => (
-            <p
-              key={i}
-              className={
-                i === 0
-                  ? "text-lg leading-relaxed text-muted"
-                  : "mt-5 text-lg leading-relaxed text-dim"
-              }
-            >
-              {text}
-            </p>
-          ))}
+    <main id="main" className="mx-auto min-h-[80vh] max-w-[1264px] px-4 py-14 sm:px-8 sm:py-22">
+      <div className="flex flex-wrap items-start gap-12 md:gap-16">
+        <div className="min-w-0 flex-[6_1_440px]">
+          <p className="font-mono text-[13px] text-dim">~/about</p>
+          <h1 className="mt-3 mb-8 text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.04em]">{content["about.page_heading"]}</h1>
+          <div className="max-w-[36em] text-[18px] leading-relaxed text-muted">
+            {toParagraphs(content["about.page_intro"] || content["about.intro"]).map((text, i) => (
+              <p key={i} className={i ? "mt-5" : ""}>{text}</p>
+            ))}
+          </div>
           <SocialLinks links={socialLinks} />
         </div>
-        {image && <div className="shrink-0">
-          <Image
-            className="rounded-2xl border border-border object-cover"
-            src={image}
-            alt={content["about.page_image_alt"]}
-            unoptimized={!image.startsWith("/")}
-            width={400}
-            height={320}
-          />
-        </div>}
+        {image && (
+          <figure className="m-0 min-w-0 flex-[4_1_300px]">
+            <Image
+              className="h-auto w-full rounded-[6px] border border-border object-cover"
+              src={image}
+              alt={content["about.page_image_alt"]}
+              unoptimized={!image.startsWith("/")}
+              width={480}
+              height={384}
+            />
+          </figure>
+        )}
       </div>
     </main>
   );

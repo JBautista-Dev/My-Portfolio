@@ -151,7 +151,7 @@ export default function RichArticleEditor({ markdown, onChange, onImageTools, di
     setLink(null);
   }
 
-  if (!editor) return <div className="min-h-64 rounded-[5px] border border-border-soft bg-bg" />;
+  if (!editor) return <div className="min-h-64 rounded-[5px] border border-border bg-bg" />;
 
   const groups: { label: string; tools: FormattingTool[] }[] = [
     { label: "History", tools: [
@@ -193,7 +193,7 @@ export default function RichArticleEditor({ markdown, onChange, onImageTools, di
   }
 
   return (
-    <div className="rounded-[5px] border border-border-soft bg-bg focus-within:border-accent-text">
+    <div className="rounded-[5px] border border-border bg-bg focus-within:border-accent-text">
       <div className="sticky top-0 z-10 rounded-t-[5px] border-b border-border bg-panel-a">
         <div role="group" aria-label="Article formatting" className="flex flex-wrap items-center gap-x-1 gap-y-1 p-1.5">
           {groups.map(({ label, tools }) => (
@@ -224,7 +224,7 @@ export default function RichArticleEditor({ markdown, onChange, onImageTools, di
             )}
             {imageLocations.length > 0 && (
               <select aria-label="Move image to" value="" disabled={disabled} onChange={(event) => moveImage(Number(event.target.value))}
-                className="min-h-9 min-w-0 max-w-full rounded-[4px] border border-border-soft bg-bg px-2 text-sm text-text focus-visible:outline-accent-text">
+                className="min-h-9 min-w-0 max-w-full rounded-[4px] border border-border bg-bg px-2 text-sm text-text focus-visible:outline-accent-text">
                 <option value="" disabled>Move image to…</option>
                 {imageLocations.map(({ position, label }) => <option key={position} value={position}>{label}</option>)}
               </select>

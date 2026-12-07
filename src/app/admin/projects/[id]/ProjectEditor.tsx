@@ -35,7 +35,7 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
     <form action={action}>
       <fieldset disabled={saving || uploading} className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <legend className="sr-only">Project details</legend>
-        <div className="grid gap-5 rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-6">
+        <div className="grid gap-5 rounded-[6px] border border-border bg-panel-a p-5 sm:p-6">
           <label className={labelClass}>
             Title
             <input name="title" required maxLength={projectLimits.title} value={fields.title} onChange={(event) => change("title", event.target.value)} className={inputClass} />
@@ -67,13 +67,13 @@ export default function ProjectEditor({ project, version }: { project: AdminProj
           </label>
           <div>
             <button type="submit" data-shortcut-save="" className={primaryClass}>{saving ? "Saving…" : "Save project"}</button>
-            {state.error && <p role="alert" className="mt-3 text-sm">{state.error}</p>}
+            {state.error && <p role="alert" className="mt-3 text-sm text-danger">{state.error}</p>}
           </div>
         </div>
 
-        <section aria-labelledby="project-images" className="grid gap-5 rounded-[6px] border border-border-soft bg-panel-a p-5 sm:p-6">
+        <section aria-labelledby="project-images" className="grid gap-5 rounded-[6px] border border-border bg-panel-a p-5 sm:p-6">
           <div>
-            <h2 id="project-images" className="text-lg font-semibold">Project images</h2>
+            <h2 id="project-images" className="text-[15px] font-semibold">Project images</h2>
             <p className="mt-1 text-sm text-muted">JPEG, PNG, or WebP up to 4 MB.</p>
           </div>
           <input type="hidden" name="thumbnail" value={thumbnail} />

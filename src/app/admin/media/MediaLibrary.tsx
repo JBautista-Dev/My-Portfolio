@@ -67,7 +67,7 @@ export default function MediaLibrary({ onChoose, onDelete }: {
                 </span>
               </>
             );
-            const cardClass = "block w-full overflow-hidden rounded-[5px] border border-border-soft bg-panel-a text-left hover:border-accent-text";
+            const cardClass = "block w-full overflow-hidden rounded-[5px] border border-border bg-panel-a text-left hover:border-accent-text";
             return (
               <li key={url}>
                 {onChoose ? (
